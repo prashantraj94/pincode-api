@@ -32,6 +32,35 @@ describe('the PIN code list: a PIN code, a city, and whether the two go together
     expect(tiny.check('411001', 'Atlantis')).toMatchObject({ correct: false, why: 'No city "Atlantis" in India Post\'s list - 411001 is in PUNE, MAHARASHTRA.' });
   });
 
+  it('a PIN code checked against a state: right, wrong, by its other names and short forms, misspelt', () => {
+    expect(tiny.check('380001', undefined, 'Gujarat')).toEqual({ pincode: '380001', correct: true, district: 'AHMADABAD', state: 'GUJARAT', why: '380001 is in AHMADABAD, GUJARAT - Gujarat.' });
+    expect(tiny.check('380001', '', 'Maharashtra')).toMatchObject({ correct: false, why: '380001 is in AHMADABAD, GUJARAT - not Maharashtra.' });
+    for (const name of ['gujarat', ' GJ ', 'Gujarat.']) expect(tiny.check('380001', undefined, name).correct, name).toBe(true);
+    for (const name of ['Uttaranchal', 'UK']) expect(tiny.check('263642', undefined, name).correct, name).toBe(true);
+    expect(tiny.check('110047', undefined, 'NCT of Delhi').correct).toBe(true);
+    expect(tiny.check('380001', undefined, 'Gujrat')).toMatchObject({ correct: false, why: 'No state "Gujrat" in India Post\'s list - 380001 is in AHMADABAD, GUJARAT.', didYouMean: ['GUJARAT'] });
+    expect(tiny.stateName('J&K')).toBeUndefined(); // (not in the tiny list)
+  });
+
+  it('a PIN code checked against a city and a state together: each said', () => {
+    expect(tiny.check('411001', 'Pune', 'Maharashtra')).toMatchObject({ correct: true, cityCorrect: true, stateCorrect: true, why: '411001 is in PUNE, MAHARASHTRA - Pune, Maharashtra.' });
+    expect(tiny.check('411001', 'Pune', 'Gujarat')).toMatchObject({ correct: false, cityCorrect: true, stateCorrect: false, why: '411001 is in PUNE, MAHARASHTRA - Pune, but not Gujarat.' });
+    expect(tiny.check('411001', 'Surat', 'Maharashtra')).toMatchObject({ correct: false, cityCorrect: false, stateCorrect: true, why: '411001 is in PUNE, MAHARASHTRA - Maharashtra, but not Surat.' });
+    expect(tiny.check('411001', 'Surat', 'Gujarat')).toMatchObject({ correct: false, why: '411001 is in PUNE, MAHARASHTRA - not Surat, Gujarat.' });
+  });
+
+  it('a state India Post leaves out ("NA") is filled from the PIN codes of the same area, or left unknown', () => {
+    const data: PinData = structuredClone(TINY_PINS);
+    data.pins['400998'] = { d: 'NA', s: 'NA', o: ['NDC Mumbai'], dl: false }; // area 400: all MAHARASHTRA
+    data.pins['999001'] = { d: 'NA', s: 'NA', o: ['Nowhere'], dl: false }; // no other PIN code in area 999
+    const dir = new PinDirectory(data);
+    expect(dir.lookup('400998')).toMatchObject({ state: 'MAHARASHTRA', stateInferred: true });
+    expect(dir.lookup('411001')).not.toHaveProperty('stateInferred');
+    expect(dir.check('400998', undefined, 'Maharashtra').correct).toBe(true);
+    expect(dir.check('999001', undefined, 'Maharashtra')).toMatchObject({ correct: false, state: 'NA', why: expect.stringMatching(/gives no state for 999001/) });
+    expect(dir.stateName('NA')).toBeUndefined();
+  });
+
   it('a name close to one not found is offered ("Pnue" - PUNE)', () => {
     expect(tiny.suggest('Pnue')).toContain('PUNE');
   });
@@ -57,9 +86,14 @@ describe('the PIN code API (read-only, JSON)', () => {
     expect(answer(tiny, 'POST', '/api/v1/cities/pincodes', '{"city": "Mumbai"}')).toEqual(answer(tiny, 'GET', '/api/v1/cities/Mumbai/pincodes'));
     expect(answer(tiny, 'POST', '/api/v1/pincodes', '{"pincode": 411001}')).toMatchObject({ status: 200, body: { district: 'PUNE' } }); // (a number too)
     expect(answer(tiny, 'POST', '/api/v1/pincodes', '{"pincode": "999999"}')).toMatchObject({ status: 404 });
-    expect(answer(tiny, 'POST', '/api/v1/check', '{"pincode": "411001"}')).toMatchObject({ status: 400, body: { error: 'Give both the PIN code and the city - e.g. {"pincode": "411001", "city": "Pune"}' } });
+    expect(answer(tiny, 'POST', '/api/v1/check', '{"pincode": "411001"}')).toMatchObject({ status: 400, body: { error: 'Give the PIN code and a city, a state, or both - e.g. {"pincode": "411001", "city": "Pune"} or {"pincode": "411001", "state": "Maharashtra"}' } });
     expect(answer(tiny, 'POST', '/api/v1/check', 'pincode=411001')).toMatchObject({ status: 400, body: { error: expect.stringMatching(/^The body must be JSON/) } });
     expect(answer(tiny, 'POST', '/api/v1/cities/pincodes', '{}')).toMatchObject({ status: 400 });
+    // a state instead of the city, or both; GET too
+    expect(answer(tiny, 'POST', '/api/v1/check', '{"pincode": "380001", "state": "Gujarat"}')).toMatchObject({ status: 200, body: { correct: true } });
+    expect(answer(tiny, 'GET', '/api/v1/check?pincode=380001&state=Kerala')).toMatchObject({ status: 200, body: { correct: false } });
+    expect(answer(tiny, 'GET', '/api/v1/check?pincode=411001&city=Pune&state=MH')).toMatchObject({ status: 200, body: { correct: true, cityCorrect: true, stateCorrect: true } });
+    expect(answer(tiny, 'POST', '/api/v1/check', '{"pincode": "380001", "state": "  "}')).toMatchObject({ status: 400 });
     expect(answer(tiny, 'POST', '/api/v1/nothing', '{}')).toMatchObject({ status: 404 });
     // every address starts with /api/v1; one without it is told so
     expect(answer(tiny, 'POST', '/api/check', '{"pincode": "411001", "city": "Pune"}')).toMatchObject({ status: 404, body: { error: expect.stringContaining('/api/v1') } });
@@ -100,5 +134,11 @@ describe.runIf(existsSync(shipped))('the real directory (India Post)', () => {
     expect(real.cityPins('Gujarat')).toBeUndefined();
     expect(real.isState('Gujarat')).toBe(true);
     expect(real.size).toBeGreaterThan(19_000);
+    // states, and India Post's "NA" states filled in (all but 2 of 120)
+    expect(real.check('380001', undefined, 'Gujarat').correct).toBe(true);
+    expect(real.check('190001', undefined, 'J&K').correct).toBe(true);
+    expect(real.check('751001', undefined, 'Orissa').correct).toBe(true);
+    expect(real.lookup('121999')).toMatchObject({ state: 'HARYANA', stateInferred: true });
+    expect(Object.keys(JSON.parse(readFileSync(shipped, 'utf8')).pins).filter((p) => real.lookup(p)!.state === 'NA')).toHaveLength(2);
   });
 });

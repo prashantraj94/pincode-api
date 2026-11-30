@@ -5,6 +5,7 @@
 //   POST /api/v1/pincodes          {"pincode": "411001"}                 -> its district, state and post offices
 //   POST /api/v1/cities/pincodes   {"city": "Mumbai"}                    -> the city's PIN codes (delivery ones first)
 //   POST /api/v1/check             {"pincode": "411001", "city": "Pune"} -> whether the PIN code is in that city
+//                                  (or "state": "Maharashtra" instead of the city, or both)
 //
 //   GET  /api/v1/pincodes/{pincode}, /api/v1/cities/{city}/pincodes, /api/v1/check?pincode=411001&city=Pune (the same)
 //   GET  /api/v1/health                                                  -> the directory's source, date and size
@@ -43,8 +44,10 @@ const cityReply = (dir: PinDirectory, city: string): Reply => {
   return { status: 404, body: { error: dir.isState(city) ? `${city} is a state - give a city in it.` : `No city "${city}" in India Post's list.`, didYouMean: dir.isState(city) ? [] : dir.suggest(city) } };
 };
 
-const checkReply = (dir: PinDirectory, pin: string, city: string, example: string): Reply =>
-  !pin || !city ? { status: 400, body: { error: `Give both the PIN code and the city - e.g. ${example}` } } : { status: 200, body: dir.check(pin, city) };
+const checkReply = (dir: PinDirectory, pin: string, city: string, state: string, example: string): Reply =>
+  !pin || (!city && !state)
+    ? { status: 400, body: { error: `Give the PIN code and a city, a state, or both - e.g. ${example}` } }
+    : { status: 200, body: dir.check(pin, city, state) };
 
 /** Answer one request. The same for every host: no server, no network, nothing kept between calls. */
 export function answer(dir: PinDirectory, method: string, rawUrl: string, rawBody = ''): Reply {
@@ -66,7 +69,7 @@ export function answer(dir: PinDirectory, method: string, rawUrl: string, rawBod
     const value = (k: string) => (typeof body[k] === 'string' || typeof body[k] === 'number' ? String(body[k]).trim() : '');
     if (path === '/pincodes') return value('pincode') ? pinReply(dir, value('pincode')) : { status: 400, body: { error: 'Give the PIN code in the body - e.g. {"pincode": "411001"}' } };
     if (path === '/cities/pincodes') return value('city') ? cityReply(dir, value('city')) : { status: 400, body: { error: 'Give the city in the body - e.g. {"city": "Mumbai"}' } };
-    if (path === '/check') return checkReply(dir, value('pincode'), value('city'), '{"pincode": "411001", "city": "Pune"}');
+    if (path === '/check') return checkReply(dir, value('pincode'), value('city'), value('state'), '{"pincode": "411001", "city": "Pune"} or {"pincode": "411001", "state": "Maharashtra"}');
     return { status: 404, body: { error: 'Not found. POST to /api/v1/pincodes, /api/v1/cities/pincodes or /api/v1/check with a JSON body.' } };
   }
   if (method !== 'GET') return { status: 405, body: { error: 'Only GET and POST - this API is read-only.' } };
@@ -75,6 +78,6 @@ export function answer(dir: PinDirectory, method: string, rawUrl: string, rawBod
   if (m) return pinReply(dir, decodeURIComponent(m[1]));
   m = /^\/cities\/([^/]+)\/pincodes$/.exec(path);
   if (m) return cityReply(dir, decodeURIComponent(m[1]));
-  if (path === '/check') return checkReply(dir, url.searchParams.get('pincode') ?? '', url.searchParams.get('city') ?? '', '/api/v1/check?pincode=411001&city=Pune');
+  if (path === '/check') return checkReply(dir, url.searchParams.get('pincode')?.trim() ?? '', url.searchParams.get('city')?.trim() ?? '', url.searchParams.get('state')?.trim() ?? '', '/api/v1/check?pincode=411001&city=Pune or ?pincode=411001&state=Maharashtra');
   return { status: 404, body: { error: 'Not found. Try POST /api/v1/check with {"pincode": "411001", "city": "Pune"}, or GET /api/v1/check?pincode=411001&city=Pune' } };
 }

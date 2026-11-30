@@ -30,7 +30,16 @@ curl -X POST https://pincode-api.pinlookup.workers.dev/api/v1/check \
 | A PIN code's district, state, post offices | `/pincodes` `{"pincode": "411001"}` | `/pincodes/411001` |
 | A city's PIN codes (delivery ones first) | `/cities/pincodes` `{"city": "Mumbai"}` | `/cities/Mumbai/pincodes` |
 | Is the PIN code in the city? | `/check` `{"pincode": "411001", "city": "Pune"}` | `/check?pincode=411001&city=Pune` |
+| Is the PIN code in the state? | `/check` `{"pincode": "380001", "state": "Gujarat"}` | `/check?pincode=380001&state=Gujarat` |
+| Both at once | `/check` `{"pincode": "411001", "city": "Pune", "state": "Maharashtra"}` | `/check?pincode=411001&city=Pune&state=Maharashtra` |
 | The data's source, date and size | | `/health` |
+
+States can be given by their old names and short forms too (Orissa, J&K, UP, TN, WB...). With both a city and a
+state, the answer also has `cityCorrect` and `stateCorrect`. A name that is not found comes with `didYouMean`.
+
+India Post's file gives no state for about 120 special PIN codes (e.g. `121999`, NDC Faridabad). For 118 of them the
+state is taken from the other PIN codes in the same area (same first 3 digits), and the answer says
+`"stateInferred": true`; the other 2 stay `"NA"`.
 
 ## API keys and limits
 

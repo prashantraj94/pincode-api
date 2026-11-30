@@ -32,7 +32,9 @@ The code started on 2026-11-30 as a local-only API inside another of the owner's
 - `test/`: the existing tests. Some still mention the old app by name; reword them.
 
 Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30; `BASE` in `src/server.ts`):
-- POST `/api/v1/check {"pincode": "411001", "city": "Pune"}` is the main one. The owner wants values in the JSON body
+- POST `/api/v1/check {"pincode": "411001", "city": "Pune"}` is the main one; `state` works instead of or with
+  `city` (added 2026-12-01 at the owner's request; state aliases in `STATE_ALIASES`, "NA" states filled by 3-digit
+  area in `fillMissingStates`, marked `stateInferred`). The owner wants values in the JSON body
   for POST. Also POST `/api/v1/pincodes {pincode}` and `/api/v1/cities/pincodes {city}`.
 - GET (same answers): `/api/v1/pincodes/{pin}`, `/api/v1/cities/{city}/pincodes`, `/api/v1/check?pincode=&city=`,
   `/api/v1/health`.
