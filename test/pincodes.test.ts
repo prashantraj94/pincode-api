@@ -72,7 +72,7 @@ describe('the PIN code API (read-only, JSON)', () => {
     try {
       expect(api.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
       const got = await fetch(`${api.url}/api/v1/check?pincode=411001&city=pune`);
-      expect([got.status, got.headers.get('content-type'), await got.json()]).toEqual([200, 'application/json; charset=utf-8', expect.objectContaining({ correct: true, why: '411001 is in PUNE, MAHARASHTRA - pune.' })]);
+      expect([got.status, got.headers.get('content-type'), await got.json()]).toEqual([200, 'application/json; charset=utf-8', expect.objectContaining({ correct: true, why: '411001 is in PUNE, MAHARASHTRA - pune.', credit: 'India Post, via data.gov.in, Government Open Data License - India' })]);
       const city = await fetch(`${api.url}/api/v1/cities/Atlantis/pincodes`);
       expect(city.status).toBe(404);
       // a body over HTTP, as Postman sends it

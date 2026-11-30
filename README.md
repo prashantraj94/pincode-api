@@ -1,0 +1,53 @@
+# PIN code API (India)
+
+A free, public REST API for India's PIN codes: look up a PIN code, list a city's PIN codes, and check whether a PIN
+code belongs to a city.
+
+**Base address:** `https://pincode-api.pinlookup.workers.dev/api/v1`
+
+## Data credit
+
+PIN code data: **India Post, via data.gov.in, Government Open Data License - India**
+([licence](https://www.data.gov.in/Godl)). Every answer carries this credit in a `credit` field and an
+`x-data-credit` header. If you show or pass on the data, keep the credit with it.
+
+## Examples
+
+Check that a PIN code is in a city (values in the JSON body):
+
+```sh
+curl -X POST https://pincode-api.pinlookup.workers.dev/api/v1/check \
+  -H "content-type: application/json" \
+  -d '{"pincode": "411001", "city": "Pune"}'
+```
+
+```json
+{"pincode":"411001","city":"Pune","correct":true,"district":"PUNE","state":"MAHARASHTRA","why":"411001 is in PUNE, MAHARASHTRA - Pune.","credit":"India Post, via data.gov.in, Government Open Data License - India"}
+```
+
+| What | POST (JSON body) | GET (same answer) |
+|---|---|---|
+| A PIN code's district, state, post offices | `/pincodes` `{"pincode": "411001"}` | `/pincodes/411001` |
+| A city's PIN codes (delivery ones first) | `/cities/pincodes` `{"city": "Mumbai"}` | `/cities/Mumbai/pincodes` |
+| Is the PIN code in the city? | `/check` `{"pincode": "411001", "city": "Pune"}` | `/check?pincode=411001&city=Pune` |
+| The data's source, date and size | | `/health` |
+
+## API keys and limits
+
+- Without a key: 30 requests a minute per IP address.
+- With a key (header `x-api-key: pk_...`): 120 requests a minute. Keys are free; ask the owner.
+- HTTPS only. CORS is open, so web pages can call the API from the browser.
+
+## Errors
+
+Errors are JSON: `{"error": "what went wrong and what to do", "credit": "..."}`.
+
+| Status | Meaning |
+|---|---|
+| 400 | A value is missing or wrong (e.g. a PIN code is 6 digits, not starting with 0) |
+| 401 | The API key is not valid |
+| 403 | Plain http (use https), or the API key has been switched off |
+| 404 | No such PIN code, city or address (a city not found comes with `didYouMean`) |
+| 405 | Only GET and POST |
+| 413 | The body is over 10 KB |
+| 429 | Too many requests: wait a minute (`Retry-After: 60`) |

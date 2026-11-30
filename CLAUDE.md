@@ -60,7 +60,8 @@ Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30;
    - `/api/v1` in the address (done);
    - CORS for browser use;
    - clear JSON errors.
-4. **Credit the data in every answer and in the docs:** "India Post, via data.gov.in, Government Open Data License -
+4. (done 2026-12-01: `credit` field + `x-data-credit` header on every answer via `withCredit()` in `src/api.ts`;
+   README.md; licence page is https://www.data.gov.in/Godl) **Credit the data in every answer and in the docs:** "India Post, via data.gov.in, Government Open Data License -
    India". The licence requires attribution.
 5. Docs: an OpenAPI spec and a Postman collection with examples, including error answers.
 6. Tests pass locally, then one live check after deploy.

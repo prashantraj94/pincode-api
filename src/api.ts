@@ -15,6 +15,13 @@
 // Cloudflare Worker (src/worker.ts) and the small Node server for trying it locally (src/server.ts).
 import type { PinDirectory } from './lookup';
 
+/** The data's licence requires attribution: this goes in every answer (a `credit` field, and an x-data-credit header). */
+export const CREDIT = 'India Post, via data.gov.in, Government Open Data License - India';
+export const CREDIT_HEADERS = { 'x-data-credit': CREDIT, 'x-data-licence': 'https://www.data.gov.in/Godl' };
+
+/** The body as sent: the answer with the credit added at the end. */
+export const withCredit = (body: unknown) => (body && typeof body === 'object' && !Array.isArray(body) ? { ...body, credit: CREDIT } : { data: body, credit: CREDIT });
+
 /** every address starts with this (a later, changed version of the API would be /api/v2) */
 export const BASE = '/api/v1';
 /** the largest body taken, in bytes (a question is a few values; anything bigger is refused with 413) */

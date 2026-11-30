@@ -2,7 +2,7 @@
 // src/worker.ts instead; both answer with answer() from src/api.ts.
 import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
-import { answer, MAX_BODY, TOO_BIG, type Reply } from './api';
+import { answer, CREDIT_HEADERS, MAX_BODY, TOO_BIG, withCredit, type Reply } from './api';
 import type { PinDirectory } from './lookup';
 
 export interface PinApi {
@@ -14,8 +14,8 @@ export interface PinApi {
 export async function startPinApi(dir: PinDirectory, port = 8787): Promise<PinApi> {
   const server: Server = createServer((req, res) => {
     const send = (reply: Reply) => {
-      res.writeHead(reply.status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
-      res.end(JSON.stringify(reply.body));
+      res.writeHead(reply.status, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', ...CREDIT_HEADERS });
+      res.end(JSON.stringify(withCredit(reply.body)));
     };
     // the body, read in full first - but no more than a question needs
     const chunks: Buffer[] = [];

@@ -2,6 +2,7 @@
 //
 //   1. HTTPS only: a plain http:// request is refused (an API key must never travel unencrypted).
 //   2. CORS: any web page may call the API from a browser.
+//   (Every answer, errors included, carries the data's credit: withCredit() in src/api.ts.)
 //   3. API keys (header `x-api-key`), made by the owner with `npm run key:new` and switched off with `npm run key:off`.
 //      Only a SHA-256 hash of each key is stored (KV namespace KEYS), never the key itself.
 //   4. A rate limit: ANON_PER_MINUTE per IP address (IPv6: per /64) without a key, KEY_PER_MINUTE per key with one, counted by a
@@ -11,7 +12,7 @@
 // The PIN code directory is bundled into the Worker and indexed once, when Cloudflare starts it (the start is not
 // counted against a request's CPU time), so each question takes well under a millisecond.
 import pins from '../data/pincodes.json';
-import { answer, MAX_BODY, TOO_BIG, type Reply } from './api';
+import { answer, CREDIT_HEADERS, MAX_BODY, TOO_BIG, withCredit, type Reply } from './api';
 import { allow, ANON_PER_MINUTE, callerOf, KEY_PER_MINUTE, sha256, type Env, type KeyRecord } from './keys';
 
 // the rate limit's Durable Object class: Cloudflare finds it among the main module's exports
@@ -28,12 +29,14 @@ const CORS = {
   'access-control-allow-methods': 'GET, POST, OPTIONS',
   'access-control-allow-headers': 'content-type, x-api-key',
   'access-control-max-age': '86400',
+  // so a web page can read the credit header too
+  'access-control-expose-headers': 'x-data-credit, x-data-licence, x-ratelimit-limit, retry-after',
 };
 
 const json = (reply: Reply, extra: Record<string, string> = {}) =>
-  new Response(JSON.stringify(reply.body), {
+  new Response(JSON.stringify(withCredit(reply.body)), {
     status: reply.status,
-    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...CORS, ...extra },
+    headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'x-content-type-options': 'nosniff', ...CORS, ...CREDIT_HEADERS, ...extra },
   });
 
 const error = (status: number, message: string, extra: Record<string, string> = {}) => json({ status, body: { error: message } }, extra);
@@ -87,7 +90,7 @@ export default {
       const url = new URL(request.url);
       const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
       if (url.protocol !== 'https:' && !local) return error(403, `Use https:// - plain http is not accepted. Try https://${url.host}${url.pathname}`);
-      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+      if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, ...CREDIT_HEADERS } });
 
       const reply = async (limits: Record<string, string>) => {
         const body = request.method === 'POST' ? await readBody(request) : '';

@@ -2,6 +2,7 @@
 // stand-ins for Cloudflare's KV (the API keys) and rate limiters.
 import { describe, expect, it } from 'vitest';
 import { ANON_PER_MINUTE, callerOf, Counter, KEY_PER_MINUTE, sha256, type Env, type KeyRecord } from '../src/keys';
+import { CREDIT } from '../src/api';
 import worker from '../src/worker';
 
 // Cloudflare's rate limiter stand-in: the real Counter class, one instance per Env, asked through a fake namespace
@@ -46,7 +47,7 @@ describe('the Worker: answers', () => {
     const r = await call(env, 'POST', '/api/v1/check', { body: '{"pincode": "411001", "city": "Pune"}', headers: { 'content-type': 'application/json' } });
     expect(r.status).toBe(200);
     expect(r.headers.get('content-type')).toBe('application/json; charset=utf-8');
-    expect(r.body).toEqual({ pincode: '411001', city: 'Pune', correct: true, district: 'PUNE', state: 'MAHARASHTRA', why: '411001 is in PUNE, MAHARASHTRA - Pune.' });
+    expect(r.body).toEqual({ pincode: '411001', city: 'Pune', correct: true, district: 'PUNE', state: 'MAHARASHTRA', why: '411001 is in PUNE, MAHARASHTRA - Pune.', credit: CREDIT });
   });
 
   it('GET answers too; mistakes and unknown addresses are JSON errors', async () => {
@@ -67,6 +68,25 @@ describe('the Worker: answers', () => {
     const streamed = new ReadableStream({ start: (c) => (c.enqueue(new TextEncoder().encode(big)), c.close()) });
     const res = await worker.fetch(new Request('https://x.workers.dev/api/v1/check', { method: 'POST', body: streamed, duplex: 'half' } as RequestInit), env);
     expect(res.status).toBe(413);
+  });
+});
+
+describe('the Worker: the data is credited in every answer (the licence requires it)', () => {
+  it('answers, errors and the preflight all carry the credit', async () => {
+    const { env } = await makeEnv();
+    for (const [method, path, init] of [
+      ['GET', '/api/v1/pincodes/411001', {}],
+      ['GET', '/api/v1/pincodes/999999', {}],
+      ['POST', '/api/v1/check', { body: 'not json' }],
+      ['GET', '/api/v1/health', { headers: { 'x-api-key': 'pk_nonesuch' } }],
+      ['GET', '/api/v1/health', { base: 'http://pincode-api.pinlookup.workers.dev' }],
+    ] as const) {
+      const r = await call(env, method, path, init);
+      expect(r.body.credit, `${method} ${path} ${r.status}`).toBe(CREDIT);
+      expect(r.headers.get('x-data-credit')).toBe(CREDIT);
+    }
+    const pre = await call(env, 'OPTIONS', '/api/v1/check');
+    expect(pre.headers.get('x-data-credit')).toBe(CREDIT);
   });
 });
 
