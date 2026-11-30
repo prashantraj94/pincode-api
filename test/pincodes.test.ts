@@ -39,42 +39,45 @@ describe('the PIN code list: a PIN code, a city, and whether the two go together
 
 describe('the PIN code API (read-only, JSON)', () => {
   it('answers: a PIN code, a city\'s PIN codes, a check; mistakes said', () => {
-    expect(answer(tiny, 'GET', '/api/pincodes/411001')).toMatchObject({ status: 200, body: { district: 'PUNE' } });
-    expect(answer(tiny, 'GET', '/api/pincodes/41100')).toMatchObject({ status: 400 });
-    expect(answer(tiny, 'GET', '/api/pincodes/999999')).toMatchObject({ status: 404 });
-    expect(answer(tiny, 'GET', '/api/cities/Mumbai/pincodes')).toMatchObject({ status: 200, body: { count: 2, delivery: 1 } });
-    expect(answer(tiny, 'GET', '/api/cities/Pnue/pincodes')).toMatchObject({ status: 404, body: { didYouMean: expect.arrayContaining(['PUNE']) } });
-    expect(answer(tiny, 'GET', '/api/check?pincode=400001&city=Pune')).toMatchObject({ status: 200, body: { correct: false } });
-    expect(answer(tiny, 'GET', '/api/check?pincode=400001')).toMatchObject({ status: 400 });
-    expect(answer(tiny, 'PUT', '/api/pincodes/411001')).toMatchObject({ status: 405 });
-    expect(answer(tiny, 'DELETE', '/api/pincodes/411001')).toMatchObject({ status: 405 });
-    expect(answer(tiny, 'GET', '/api/health')).toMatchObject({ status: 200, body: { ok: true, pincodes: 9 } });
+    expect(answer(tiny, 'GET', '/api/v1/pincodes/411001')).toMatchObject({ status: 200, body: { district: 'PUNE' } });
+    expect(answer(tiny, 'GET', '/api/v1/pincodes/41100')).toMatchObject({ status: 400 });
+    expect(answer(tiny, 'GET', '/api/v1/pincodes/999999')).toMatchObject({ status: 404 });
+    expect(answer(tiny, 'GET', '/api/v1/cities/Mumbai/pincodes')).toMatchObject({ status: 200, body: { count: 2, delivery: 1 } });
+    expect(answer(tiny, 'GET', '/api/v1/cities/Pnue/pincodes')).toMatchObject({ status: 404, body: { didYouMean: expect.arrayContaining(['PUNE']) } });
+    expect(answer(tiny, 'GET', '/api/v1/check?pincode=400001&city=Pune')).toMatchObject({ status: 200, body: { correct: false } });
+    expect(answer(tiny, 'GET', '/api/v1/check?pincode=400001')).toMatchObject({ status: 400 });
+    expect(answer(tiny, 'PUT', '/api/v1/pincodes/411001')).toMatchObject({ status: 405 });
+    expect(answer(tiny, 'DELETE', '/api/v1/pincodes/411001')).toMatchObject({ status: 405 });
+    expect(answer(tiny, 'GET', '/api/v1/health')).toMatchObject({ status: 200, body: { ok: true, pincodes: 9 } });
   });
 
   it('the same questions with the values in a JSON body (POST) - the same answers; a body that is no JSON, or lacks a value, said', () => {
-    expect(answer(tiny, 'POST', '/api/check', '{"pincode": "400001", "city": "Pune"}')).toEqual(answer(tiny, 'GET', '/api/check?pincode=400001&city=Pune'));
-    expect(answer(tiny, 'POST', '/api/cities/pincodes', '{"city": "Mumbai"}')).toEqual(answer(tiny, 'GET', '/api/cities/Mumbai/pincodes'));
-    expect(answer(tiny, 'POST', '/api/pincodes', '{"pincode": 411001}')).toMatchObject({ status: 200, body: { district: 'PUNE' } }); // (a number too)
-    expect(answer(tiny, 'POST', '/api/pincodes', '{"pincode": "999999"}')).toMatchObject({ status: 404 });
-    expect(answer(tiny, 'POST', '/api/check', '{"pincode": "411001"}')).toMatchObject({ status: 400, body: { error: 'Give both the PIN code and the city - e.g. {"pincode": "411001", "city": "Pune"}' } });
-    expect(answer(tiny, 'POST', '/api/check', 'pincode=411001')).toMatchObject({ status: 400, body: { error: expect.stringMatching(/^The body must be JSON/) } });
-    expect(answer(tiny, 'POST', '/api/cities/pincodes', '{}')).toMatchObject({ status: 400 });
-    expect(answer(tiny, 'POST', '/api/nothing', '{}')).toMatchObject({ status: 404 });
-    expect(answer(tiny, 'POST', '/api/check', `{"city": "${'x'.repeat(20_000)}"}`)).toMatchObject({ status: 413 }); // (over 10 KB)
+    expect(answer(tiny, 'POST', '/api/v1/check', '{"pincode": "400001", "city": "Pune"}')).toEqual(answer(tiny, 'GET', '/api/v1/check?pincode=400001&city=Pune'));
+    expect(answer(tiny, 'POST', '/api/v1/cities/pincodes', '{"city": "Mumbai"}')).toEqual(answer(tiny, 'GET', '/api/v1/cities/Mumbai/pincodes'));
+    expect(answer(tiny, 'POST', '/api/v1/pincodes', '{"pincode": 411001}')).toMatchObject({ status: 200, body: { district: 'PUNE' } }); // (a number too)
+    expect(answer(tiny, 'POST', '/api/v1/pincodes', '{"pincode": "999999"}')).toMatchObject({ status: 404 });
+    expect(answer(tiny, 'POST', '/api/v1/check', '{"pincode": "411001"}')).toMatchObject({ status: 400, body: { error: 'Give both the PIN code and the city - e.g. {"pincode": "411001", "city": "Pune"}' } });
+    expect(answer(tiny, 'POST', '/api/v1/check', 'pincode=411001')).toMatchObject({ status: 400, body: { error: expect.stringMatching(/^The body must be JSON/) } });
+    expect(answer(tiny, 'POST', '/api/v1/cities/pincodes', '{}')).toMatchObject({ status: 400 });
+    expect(answer(tiny, 'POST', '/api/v1/nothing', '{}')).toMatchObject({ status: 404 });
+    // every address starts with /api/v1; one without it is told so
+    expect(answer(tiny, 'POST', '/api/check', '{"pincode": "411001", "city": "Pune"}')).toMatchObject({ status: 404, body: { error: expect.stringContaining('/api/v1') } });
+    expect(answer(tiny, 'GET', '/')).toMatchObject({ status: 404 });
+    expect(answer(tiny, 'POST', '/api/v1/check', `{"city": "${'x'.repeat(20_000)}"}`)).toMatchObject({ status: 413 }); // (over 10 KB)
   });
 
   it('over HTTP: GET and POST answered, a body over 10 KB refused (413)', async () => {
     const api = await startPinApi(tiny, 0);
     try {
       expect(api.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
-      const got = await fetch(`${api.url}/api/check?pincode=411001&city=pune`);
+      const got = await fetch(`${api.url}/api/v1/check?pincode=411001&city=pune`);
       expect([got.status, got.headers.get('content-type'), await got.json()]).toEqual([200, 'application/json; charset=utf-8', expect.objectContaining({ correct: true, why: '411001 is in PUNE, MAHARASHTRA - pune.' })]);
-      const city = await fetch(`${api.url}/api/cities/Atlantis/pincodes`);
+      const city = await fetch(`${api.url}/api/v1/cities/Atlantis/pincodes`);
       expect(city.status).toBe(404);
       // a body over HTTP, as Postman sends it
-      const posted = await fetch(`${api.url}/api/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pincode: '400001', city: 'Pune' }) });
+      const posted = await fetch(`${api.url}/api/v1/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pincode: '400001', city: 'Pune' }) });
       expect([posted.status, await posted.json()]).toEqual([200, expect.objectContaining({ correct: false, why: '400001 is in MUMBAI, MAHARASHTRA - not Pune.' })]);
-      const big = await fetch(`${api.url}/api/check`, { method: 'POST', body: 'x'.repeat(20_000) });
+      const big = await fetch(`${api.url}/api/v1/check`, { method: 'POST', body: 'x'.repeat(20_000) });
       expect(big.status).toBe(413);
     } finally {
       await api.close();

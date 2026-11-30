@@ -20,10 +20,11 @@ The code started on 2026-11-30 as a local-only API inside another of the owner's
   `C:\Users\you\Desktop\Pin Code.xlsx`.
 - `test/`: the existing tests. Some still mention the old app by name; reword them.
 
-Endpoints today (keep them; add a `/v1` prefix):
-- GET `/api/pincodes/{pin}`, `/api/cities/{city}/pincodes`, `/api/check?pincode=&city=`, `/api/health`
-- POST `/api/pincodes {pincode}`, `/api/cities/pincodes {city}`, `/api/check {pincode, city}`. The owner wants values
-  in the JSON body for POST.
+Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30; `BASE` in `src/server.ts`):
+- POST `/api/v1/check {"pincode": "411001", "city": "Pune"}` is the main one. The owner wants values in the JSON body
+  for POST. Also POST `/api/v1/pincodes {pincode}` and `/api/v1/cities/pincodes {city}`.
+- GET (same answers): `/api/v1/pincodes/{pin}`, `/api/v1/cities/{city}/pincodes`, `/api/v1/check?pincode=&city=`,
+  `/api/v1/health`.
 - Body limit 10 KB (413). Other methods get 405.
 
 ## The plan (agreed 2026-11-30)
@@ -36,7 +37,7 @@ Endpoints today (keep them; add a `/v1` prefix):
    - HTTPS (Cloudflare provides it);
    - free API keys, which can be switched off;
    - a rate limit per key/IP;
-   - `/v1` in the address;
+   - `/api/v1` in the address (done);
    - CORS for browser use;
    - clear JSON errors.
 4. **Credit the data in every answer and in the docs:** "India Post, via data.gov.in, Government Open Data License -

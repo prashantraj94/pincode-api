@@ -2,12 +2,12 @@
 //
 // Each question can be asked with its values in a JSON body (POST) or in the address (GET) - the same answers:
 //
-//   POST /api/pincodes          {"pincode": "411001"}                 -> its district, state and post offices
-//   POST /api/cities/pincodes   {"city": "Mumbai"}                    -> the city's PIN codes (delivery ones first)
-//   POST /api/check             {"pincode": "411001", "city": "Pune"} -> whether the PIN code is in that city
+//   POST /api/v1/pincodes          {"pincode": "411001"}                 -> its district, state and post offices
+//   POST /api/v1/cities/pincodes   {"city": "Mumbai"}                    -> the city's PIN codes (delivery ones first)
+//   POST /api/v1/check             {"pincode": "411001", "city": "Pune"} -> whether the PIN code is in that city
 //
-//   GET  /api/pincodes/{pincode}, /api/cities/{city}/pincodes, /api/check?pincode=411001&city=Pune (the same)
-//   GET  /api/health                                                  -> the directory's source, date and size
+//   GET  /api/v1/pincodes/{pincode}, /api/v1/cities/{city}/pincodes, /api/v1/check?pincode=411001&city=Pune (the same)
+//   GET  /api/v1/health                                                  -> the directory's source, date and size
 //
 // POST only reads (nothing is ever changed): it is how the values go in a body.
 //
@@ -17,6 +17,8 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import type { PinDirectory } from './lookup';
 
+/** every address starts with this (a later, changed version of the API would be /api/v2) */
+export const BASE = '/api/v1';
 /** the largest body taken, in bytes (a question is a few values; anything bigger is refused with 413) */
 export const MAX_BODY = 10_000;
 
@@ -42,7 +44,9 @@ const checkReply = (dir: PinDirectory, pin: string, city: string, example: strin
 /** Answer one request. The same for every host: no server, no network, nothing kept between calls. */
 export function answer(dir: PinDirectory, method: string, rawUrl: string, rawBody = ''): Reply {
   const url = new URL(rawUrl, 'http://localhost');
-  const path = url.pathname.replace(/\/+$/, '');
+  const full = url.pathname.replace(/\/+$/, '');
+  if (!full.startsWith(`${BASE}/`)) return { status: 404, body: { error: `Not found. Every address starts with ${BASE} - e.g. POST ${BASE}/check with {"pincode": "411001", "city": "Pune"}` } };
+  const path = full.slice(BASE.length);
   if (method === 'POST') {
     if (new TextEncoder().encode(rawBody).length > MAX_BODY) return TOO_BIG;
     let body: Record<string, unknown>;
@@ -55,19 +59,19 @@ export function answer(dir: PinDirectory, method: string, rawUrl: string, rawBod
     }
     // (a PIN code may come as a number: 411001)
     const value = (k: string) => (typeof body[k] === 'string' || typeof body[k] === 'number' ? String(body[k]).trim() : '');
-    if (path === '/api/pincodes') return value('pincode') ? pinReply(dir, value('pincode')) : { status: 400, body: { error: 'Give the PIN code in the body - e.g. {"pincode": "411001"}' } };
-    if (path === '/api/cities/pincodes') return value('city') ? cityReply(dir, value('city')) : { status: 400, body: { error: 'Give the city in the body - e.g. {"city": "Mumbai"}' } };
-    if (path === '/api/check') return checkReply(dir, value('pincode'), value('city'), '{"pincode": "411001", "city": "Pune"}');
-    return { status: 404, body: { error: 'Not found. POST to /api/pincodes, /api/cities/pincodes or /api/check with a JSON body.' } };
+    if (path === '/pincodes') return value('pincode') ? pinReply(dir, value('pincode')) : { status: 400, body: { error: 'Give the PIN code in the body - e.g. {"pincode": "411001"}' } };
+    if (path === '/cities/pincodes') return value('city') ? cityReply(dir, value('city')) : { status: 400, body: { error: 'Give the city in the body - e.g. {"city": "Mumbai"}' } };
+    if (path === '/check') return checkReply(dir, value('pincode'), value('city'), '{"pincode": "411001", "city": "Pune"}');
+    return { status: 404, body: { error: 'Not found. POST to /api/v1/pincodes, /api/v1/cities/pincodes or /api/v1/check with a JSON body.' } };
   }
   if (method !== 'GET') return { status: 405, body: { error: 'Only GET and POST - this API is read-only.' } };
-  if (path === '/api/health') return { status: 200, body: { ok: true, ...dir.about } };
-  let m = /^\/api\/pincodes\/([^/]+)$/.exec(path);
+  if (path === '/health') return { status: 200, body: { ok: true, ...dir.about } };
+  let m = /^\/pincodes\/([^/]+)$/.exec(path);
   if (m) return pinReply(dir, decodeURIComponent(m[1]));
-  m = /^\/api\/cities\/([^/]+)\/pincodes$/.exec(path);
+  m = /^\/cities\/([^/]+)\/pincodes$/.exec(path);
   if (m) return cityReply(dir, decodeURIComponent(m[1]));
-  if (path === '/api/check') return checkReply(dir, url.searchParams.get('pincode') ?? '', url.searchParams.get('city') ?? '', '/api/check?pincode=411001&city=Pune');
-  return { status: 404, body: { error: 'Not found. Try POST /api/check with {"pincode": "411001", "city": "Pune"}, or GET /api/check?pincode=411001&city=Pune' } };
+  if (path === '/check') return checkReply(dir, url.searchParams.get('pincode') ?? '', url.searchParams.get('city') ?? '', '/api/v1/check?pincode=411001&city=Pune');
+  return { status: 404, body: { error: 'Not found. Try POST /api/v1/check with {"pincode": "411001", "city": "Pune"}, or GET /api/v1/check?pincode=411001&city=Pune' } };
 }
 
 export interface PinApi {
