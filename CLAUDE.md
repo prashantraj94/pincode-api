@@ -29,10 +29,18 @@ Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30;
   `/api/v1/health`.
 - Body limit 10 KB (413). Other methods get 405.
 
+## Live
+
+- **https://pincode-api.pinlookup.workers.dev** (first deployed 2026-11-30). Cloudflare account subdomain `pinlookup`,
+  chosen by the owner (the account's auto-made name contained the owner's name; never use that one).
+- `npm run deploy` publishes (owner signed in with `npx wrangler login`). Worker startup time on deploy: 580 ms (limit
+  1 s); watch it if the data or the indexes grow.
+- Plain `http://` is still answered, not refused: fix in step 3, before API keys exist.
+
 ## The plan (agreed 2026-11-30)
 
-1. Make it standalone. Remove the old app's comments and wording. Keep `answer()` as the core.
-2. Host it on **Cloudflare Workers, free plan** (about 100k requests/day). The data is bundled in, or put in KV/R2 if
+1. (done) Make it standalone. Remove the old app's comments and wording. Keep `answer()` as the core.
+2. (done 2026-11-30) Host it on **Cloudflare Workers, free plan** (about 100k requests/day). The data is bundled in, or put in KV/R2 if
    it is too big for the script limit. Stay on free plans and add no paid services without asking the owner. A custom
    domain is optional and comes later; the owner buys it.
 3. Protection for a public URL:
