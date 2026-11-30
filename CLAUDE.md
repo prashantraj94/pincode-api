@@ -12,8 +12,17 @@ The code started on 2026-11-30 as a local-only API inside another of the owner's
   `suggest()` ("did you mean"), city aliases (Bombay→Mumbai, Bangalore, Ahmedabad→AHMADABAD, Vizag…), small states as
   cities (Delhi, Chandigarh, Goa, Puducherry; ≤200 PINs), `delivery` (PINs where post is delivered).
 - `src/api.ts`: `answer(dir, method, url, body)`, the routes as a pure function (no Node). The core.
-- `src/worker.ts`: the Cloudflare Worker; reads the request (body capped at 10 KB), calls `answer()`. Data bundled in
-  (904 KB gzipped, free limit 3 MB). `wrangler.jsonc` holds its settings. `npm run dev` / `npm run deploy`.
+- `src/worker.ts`: the Cloudflare Worker: HTTPS only (403 on http), CORS, API keys, rate limit, then `answer()`.
+  Its main module may export only the handler and Durable Object classes; shared helpers live in `src/keys.ts`.
+- `src/keys.ts`: limits (30/min per IP without a key, IPv6 per /64; 120/min per key), the key hash, and `Counter`,
+  the rate-limit Durable Object (one per Cloudflare data centre, counts in memory). Do NOT go back to Cloudflare's
+  ratelimits binding or an in-Worker counter: on the live API both let 100 requests in 6 s through (each request may
+  run on a different machine). One worldwide or per-continent counter added ~250 ms per request. All tried 2026-11-30.
+- `scripts/keys.ts`: `npm run key:new -- "Name"` (shown once; only its SHA-256 is stored, KV namespace KEYS),
+  `key:list`, `key:off -- <id>`, `key:on -- <id>`. A switched-off key stops within ~2 minutes.
+  `KEYS_REQUIRED` in `wrangler.jsonc` vars: "true" makes keys required. npm scripts must start with `node`, not a
+  `.cmd` (esbuild), or Windows npm double-escapes arguments ("^Ravi's^ app^"). Data bundled in
+  Data bundled in (905 KB gzipped). `wrangler.jsonc` holds its settings. `npm run dev` / `npm run deploy`.
 - `src/server.ts` + `scripts/serve.ts`: a Node server on 127.0.0.1 for trying it locally (`npm start`).
 - `data/pincodes.json`: 3.2 MB, 19,586 PIN codes from 1,65,627 post offices. Format:
   `{source, made, offices, pins: {pin: {d: district, s: state, o: [offices], dl: delivered?}}}`.
@@ -33,9 +42,10 @@ Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30;
 
 - **https://pincode-api.pinlookup.workers.dev** (first deployed 2026-11-30). Cloudflare account subdomain `pinlookup`,
   chosen by the owner (the account's auto-made name contained the owner's name; never use that one).
-- `npm run deploy` publishes (owner signed in with `npx wrangler login`). Worker startup time on deploy: 580 ms (limit
+- `npm run deploy` publishes (owner signed in with `npx wrangler login`). Worker startup time on deploy: ~300 ms (limit
   1 s); watch it if the data or the indexes grow.
-- Plain `http://` is still answered, not refused: fix in step 3, before API keys exist.
+- Testing from this machine: it reaches Cloudflare by IPv6 (via EWR) and IPv4 (via SIN), i.e. as two callers with
+  separate limits; use `curl -6` for rate-limit checks. ~0.7 s per request here is network; the Worker takes ~15 ms.
 
 ## The plan (agreed 2026-11-30)
 
@@ -43,7 +53,7 @@ Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30;
 2. (done 2026-11-30) Host it on **Cloudflare Workers, free plan** (about 100k requests/day). The data is bundled in, or put in KV/R2 if
    it is too big for the script limit. Stay on free plans and add no paid services without asking the owner. A custom
    domain is optional and comes later; the owner buys it.
-3. Protection for a public URL:
+3. (done 2026-11-30; owner chose: no-key use allowed at a lower rate, owner makes the keys) Protection for a public URL:
    - HTTPS (Cloudflare provides it);
    - free API keys, which can be switched off;
    - a rate limit per key/IP;

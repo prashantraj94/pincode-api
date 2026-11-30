@@ -4,9 +4,17 @@
   "name": "pincode-api",
   "main": "src/worker.ts",
   "compatibility_date": "2026-11-16",
-  // the address it gets: https://pincode-api.<your-account>.workers.dev (a custom domain can come later)
+  // the address it gets: https://pincode-api.pinlookup.workers.dev (a custom domain can come later)
   "workers_dev": true,
   "preview_urls": false,
   // keep the Worker's logs (requests and errors) in the Cloudflare dashboard; included in the free plan
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // API keys (hashes only), made with npm run key:new; see scripts/keys.ts
+  "kv_namespaces": [{ "binding": "KEYS", "id": "f3a9c6302055466cb2815c720d100b78" }],
+  // the rate limit's counter: one Durable Object (class Counter in src/keys.ts), SQLite type as the free plan requires
+  // (nothing is stored in it; the counts live in memory)
+  "durable_objects": { "bindings": [{ "name": "COUNTER", "class_name": "Counter" }] },
+  "exports": { "Counter": { "type": "durable-object", "storage": "sqlite" } },
+  // "true": every request needs an API key (401 without one)
+  "vars": { "KEYS_REQUIRED": "false" }
 }
