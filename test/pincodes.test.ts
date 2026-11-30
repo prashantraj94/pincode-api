@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PinDirectory, placeName, type PinData } from '../src/lookup';
-import { answer, pickPin, pinClient, startPinApi } from '../src/server';
+import { answer, startPinApi } from '../src/server';
 import { TINY_PINS } from './pin-fixture';
 
 const tiny = new PinDirectory(TINY_PINS);
@@ -35,11 +35,6 @@ describe('the PIN code list: a PIN code, a city, and whether the two go together
     expect(tiny.suggest('Pnue')).toContain('PUNE');
   });
 
-  it('a random PIN code of a city: one post is delivered to', () => {
-    const found = { ok: true as const, pincodes: ['400001', '400099'], delivery: 1, places: [], matchedBy: 'district' };
-    for (const r of [0, 0.5, 0.99]) expect(pickPin(found, () => r)).toBe('400001');
-    expect(pickPin({ ...found, delivery: 0 }, () => 0.99)).toBe('400099');
-  });
 });
 
 describe('the PIN code API (read-only, JSON)', () => {
@@ -65,36 +60,33 @@ describe('the PIN code API (read-only, JSON)', () => {
     expect(answer(tiny, 'POST', '/api/check', 'pincode=411001')).toMatchObject({ status: 400, body: { error: expect.stringMatching(/^The body must be JSON/) } });
     expect(answer(tiny, 'POST', '/api/cities/pincodes', '{}')).toMatchObject({ status: 400 });
     expect(answer(tiny, 'POST', '/api/nothing', '{}')).toMatchObject({ status: 404 });
+    expect(answer(tiny, 'POST', '/api/check', `{"city": "${'x'.repeat(20_000)}"}`)).toMatchObject({ status: 413 }); // (over 10 KB)
   });
 
-  it('served on this computer only, and asked over HTTP by the old app', async () => {
-    const api = await startPinApi(() => tiny, 47950);
+  it('over HTTP: GET and POST answered, a body over 10 KB refused (413)', async () => {
+    const api = await startPinApi(tiny, 0);
     try {
       expect(api.url).toMatch(/^http:\/\/127\.0\.0\.1:\d+$/);
-      const client = pinClient(api.url);
-      expect(await client.check('411001', 'pune')).toMatchObject({ correct: true, why: '411001 is in PUNE, MAHARASHTRA - pune.' });
-      expect(await client.cityPins('Atlantis')).toMatchObject({ ok: false });
-      expect(await client.cityPins('Mumbai')).toMatchObject({ ok: true, pincodes: ['400001', '400099'], delivery: 1 });
+      const got = await fetch(`${api.url}/api/check?pincode=411001&city=pune`);
+      expect([got.status, got.headers.get('content-type'), await got.json()]).toEqual([200, 'application/json; charset=utf-8', expect.objectContaining({ correct: true, why: '411001 is in PUNE, MAHARASHTRA - pune.' })]);
+      const city = await fetch(`${api.url}/api/cities/Atlantis/pincodes`);
+      expect(city.status).toBe(404);
       // a body over HTTP, as Postman sends it
       const posted = await fetch(`${api.url}/api/check`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ pincode: '400001', city: 'Pune' }) });
       expect([posted.status, await posted.json()]).toEqual([200, expect.objectContaining({ correct: false, why: '400001 is in MUMBAI, MAHARASHTRA - not Pune.' })]);
       const big = await fetch(`${api.url}/api/check`, { method: 'POST', body: 'x'.repeat(20_000) });
       expect(big.status).toBe(413);
-      // (a port in use: the next one)
-      const second = await startPinApi(() => tiny, Number(api.url.split(':')[2]));
-      expect(second.url).not.toBe(api.url);
-      await second.close();
     } finally {
       await api.close();
     }
   });
 });
 
-// the list the old app ships, made from India Post's file: the cities the demo uses, and the big ones, found
+// the real directory in data/, made from India Post's file: well-known PIN codes and the big cities found
 const shipped = join(__dirname, '..', 'data', 'pincodes.json');
-describe.runIf(existsSync(shipped))('the list the old app ships (India Post)', () => {
+describe.runIf(existsSync(shipped))('the real directory (India Post)', () => {
   const real = new PinDirectory(JSON.parse(readFileSync(shipped, 'utf8')) as PinData);
-  it('the demo cities and their PIN codes check out; a state is no city', () => {
+  it('well-known PIN codes and their cities check out; a state is no city', () => {
     for (const [pin, city] of [['110047', 'Delhi'], ['400001', 'Mumbai'], ['395003', 'Surat'], ['380001', 'Ahmedabad'], ['411001', 'Pune'], ['834001', 'Ranchi']]) {
       expect(real.check(pin, city).correct, `${pin} ${city}`).toBe(true);
     }

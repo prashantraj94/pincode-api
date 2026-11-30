@@ -1,6 +1,5 @@
-// A few PIN codes, as India Post's list has them, for tests that need the PIN code API without the whole list.
-import { PinDirectory, type PinData } from '../src/lookup';
-import { directClient } from '../src/server';
+// A few PIN codes, as India Post's directory has them, for tests that need the API without the whole directory.
+import type { PinData } from '../src/lookup';
 
 export const TINY_PINS: PinData = {
   source: 'test',
@@ -18,5 +17,3 @@ export const TINY_PINS: PinData = {
     '263642': { d: 'BAGESHWAR', s: 'UTTARAKHAND', o: ['Bageshwar'], dl: true },
   },
 };
-
-export const tinyPins = () => directClient(new PinDirectory(TINY_PINS));

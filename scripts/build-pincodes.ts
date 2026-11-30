@@ -1,17 +1,16 @@
-// The PIN code list the old app checks against, made from India Post's directory (the Excel file from the Government's open
-// data site: circlename, regionname, divisionname, officename, pincode, officetype, delivery, district, statename,
+// Makes data/pincodes.json from India Post's directory (the Excel file from the Government's open data site,
+// data.gov.in: circlename, regionname, divisionname, officename, pincode, officetype, delivery, district, statename,
 // latitude, longitude - one row per post office). Kept small: each PIN code once, with its district, state and offices.
 //
 // Run again when a newer file is downloaded:
-//   npx esbuild scripts/build-pincodes.ts --bundle --platform=node --outfile=out/build-pincodes.cjs
-//   node out/build-pincodes.cjs "C:\path\to\Pin Code.xlsx"
+//   npm run build:data -- "C:\path\to\Pin Code.xlsx"
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ZipReader } from './zip';
 import type { PinData } from '../src/lookup';
 
 const file = process.argv[2];
-if (!file) throw new Error('Give the Excel file: node out/build-pincodes.cjs "Pin Code.xlsx"');
+if (!file) throw new Error('Give the Excel file: npm run build:data -- "Pin Code.xlsx"');
 const zip = new ZipReader(readFileSync(file), { maxEntries: 100, maxEntryBytes: 1024 ** 3, maxTotalBytes: 2 * 1024 ** 3 });
 
 const decode = (s: string) => s.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n))).replace(/&amp;/g, '&');
