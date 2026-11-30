@@ -1,0 +1,19 @@
+{
+  "name": "pincode-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A public PIN code API for India: look up a PIN code, list a city's PIN codes, and check that a PIN code belongs to a city. Data: India Post, via data.gov.in (Government Open Data License - India).",
+  "type": "commonjs",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "build:data": "esbuild scripts/build-pincodes.ts --bundle --platform=node --outfile=out/build-pincodes.cjs && node out/build-pincodes.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.5",
+    "esbuild": "0.25.12",
+    "typescript": "7.0.2",
+    "vite": "7.3.7",
+    "vitest": "5.0.5"
+  }
+}

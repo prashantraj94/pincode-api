@@ -1,0 +1,55 @@
+# PIN code API: a personal, public, free project
+
+A public REST API for Indian PIN codes, built for fun and learning. It is the owner's **personal** project. It is not
+for an employer and not tied to any company.
+
+## Where it came from
+
+The code started on 2026-11-30 as a local-only API inside another of the owner's projects. Now it stands alone.
+
+- `src/lookup.ts`: `PinDirectory`, the lookup itself. `lookup(pin)`, `cityPins(city)`, `check(pin, city)`,
+  `suggest()` ("did you mean"), city aliases (Bombay→Mumbai, Bangalore, Ahmedabad→AHMADABAD, Vizag…), small states as
+  cities (Delhi, Chandigarh, Goa, Puducherry; ≤200 PINs), `delivery` (PINs where post is delivered).
+- `src/server.ts`: `answer(dir, method, url, body)`, the routes as a pure function, plus a Node `http` server
+  (`startPinApi`). It also holds client helpers (`pinClient`, `directClient`, `pickPin`) that the old app used. Drop
+  them if nothing here needs them.
+- `data/pincodes.json`: 3.2 MB, 19,586 PIN codes from 1,65,627 post offices. Format:
+  `{source, made, offices, pins: {pin: {d: district, s: state, o: [offices], dl: delivered?}}}`.
+- `scripts/build-pincodes.ts` + `scripts/zip.ts`: rebuild the data from India Post's Excel file
+  (`npm run build:data -- "<path to Pin Code.xlsx>"`). The owner's copy was at
+  `C:\Users\you\Desktop\Pin Code.xlsx`.
+- `test/`: the existing tests. Some still mention the old app by name; reword them.
+
+Endpoints today (keep them; add a `/v1` prefix):
+- GET `/api/pincodes/{pin}`, `/api/cities/{city}/pincodes`, `/api/check?pincode=&city=`, `/api/health`
+- POST `/api/pincodes {pincode}`, `/api/cities/pincodes {city}`, `/api/check {pincode, city}`. The owner wants values
+  in the JSON body for POST.
+- Body limit 10 KB (413). Other methods get 405.
+
+## The plan (agreed 2026-11-30)
+
+1. Make it standalone. Remove the old app's comments and wording. Keep `answer()` as the core.
+2. Host it on **Cloudflare Workers, free plan** (about 100k requests/day). The data is bundled in, or put in KV/R2 if
+   it is too big for the script limit. Stay on free plans and add no paid services without asking the owner. A custom
+   domain is optional and comes later; the owner buys it.
+3. Protection for a public URL:
+   - HTTPS (Cloudflare provides it);
+   - free API keys, which can be switched off;
+   - a rate limit per key/IP;
+   - `/v1` in the address;
+   - CORS for browser use;
+   - clear JSON errors.
+4. **Credit the data in every answer and in the docs:** "India Post, via data.gov.in, Government Open Data License -
+   India". The licence requires attribution.
+5. Docs: an OpenAPI spec and a Postman collection with examples, including error answers.
+6. Tests pass locally, then one live check after deploy.
+7. Keeping the data current: a documented re-run of `build:data` when India Post updates the directory.
+
+## Rules
+
+- **No employer or other company names, products, URLs or emails anywhere.** That covers code, docs, test data and
+  commit messages. India Post data is the only data source; never add another.
+- Never commit secrets: Cloudflare tokens, API keys, `.dev.vars`, `.env`.
+- The owner is not a professional coder. Explain steps in plain words, say what is being done, and ask before
+  anything that costs money or publishes something.
+- Commit and push tested work without asking, once a GitHub repo exists. Ask the owner before creating a public repo.
