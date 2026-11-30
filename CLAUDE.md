@@ -42,6 +42,9 @@ Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30;
 
 ## Live
 
+- Code: **https://github.com/prashantraj94/pincode-api** (PRIVATE, created by the owner 2026-12-01). Commits use the
+  owner's GitHub noreply email (set in this repo's git config); keep it that way. Ask before
+  making the repo public.
 - **https://pincode-api.pinlookup.workers.dev** (first deployed 2026-11-30). Cloudflare account subdomain `pinlookup`,
   chosen by the owner (the account's auto-made name contained the owner's name; never use that one).
 - `npm run deploy` publishes (owner signed in with `npx wrangler login`). Worker startup time on deploy: ~300 ms (limit
