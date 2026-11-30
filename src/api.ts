@@ -30,7 +30,7 @@ export const MAX_BODY = 10_000;
 
 export type Reply = { status: number; body: unknown };
 
-export const TOO_BIG: Reply = { status: 413, body: { error: 'The body is too big - send only the PIN code and the city.' } };
+export const TOO_BIG: Reply = { status: 413, body: { error: 'The body is too big (over 10 KB) - send only the PIN code, city and state.' } };
 
 const pinReply = (dir: PinDirectory, pin: string): Reply => {
   if (!/^[1-9]\d{5}$/.test(pin)) return { status: 400, body: { error: 'A PIN code has 6 digits and does not start with 0.' } };
