@@ -7,12 +7,14 @@ for an employer and not tied to any company.
 
 The code started on 2026-11-30 as a local-only API inside another of the owner's projects. Now it stands alone.
 
-- `src/lookup.ts`: `PinDirectory`, the lookup itself. `lookup(pin)`, `cityPins(city)`, `check(pin, city)`,
+- `src/lookup.ts`: `PinDirectory`, the lookup itself. Every question must stay well under 10 ms CPU (free Workers
+  limit): indexes are built in the constructor, never by scanning all offices per request. `lookup(pin)`, `cityPins(city)`, `check(pin, city)`,
   `suggest()` ("did you mean"), city aliases (Bombay→Mumbai, Bangalore, Ahmedabad→AHMADABAD, Vizag…), small states as
   cities (Delhi, Chandigarh, Goa, Puducherry; ≤200 PINs), `delivery` (PINs where post is delivered).
-- `src/server.ts`: `answer(dir, method, url, body)`, the routes as a pure function, plus a Node `http` server
-  (`startPinApi`). It also holds client helpers (`pinClient`, `directClient`, `pickPin`) that the old app used. Drop
-  them if nothing here needs them.
+- `src/api.ts`: `answer(dir, method, url, body)`, the routes as a pure function (no Node). The core.
+- `src/worker.ts`: the Cloudflare Worker; reads the request (body capped at 10 KB), calls `answer()`. Data bundled in
+  (904 KB gzipped, free limit 3 MB). `wrangler.jsonc` holds its settings. `npm run dev` / `npm run deploy`.
+- `src/server.ts` + `scripts/serve.ts`: a Node server on 127.0.0.1 for trying it locally (`npm start`).
 - `data/pincodes.json`: 3.2 MB, 19,586 PIN codes from 1,65,627 post offices. Format:
   `{source, made, offices, pins: {pin: {d: district, s: state, o: [offices], dl: delivered?}}}`.
 - `scripts/build-pincodes.ts` + `scripts/zip.ts`: rebuild the data from India Post's Excel file

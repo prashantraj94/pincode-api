@@ -8,13 +8,16 @@
     "start": "esbuild scripts/serve.ts --bundle --platform=node --outfile=out/serve.cjs --log-level=warning && node out/serve.cjs",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "build:data": "esbuild scripts/build-pincodes.ts --bundle --platform=node --outfile=out/build-pincodes.cjs && node out/build-pincodes.cjs"
+    "build:data": "esbuild scripts/build-pincodes.ts --bundle --platform=node --outfile=out/build-pincodes.cjs && node out/build-pincodes.cjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
   },
   "devDependencies": {
     "@types/node": "26.6.5",
     "esbuild": "0.25.12",
     "typescript": "7.0.2",
     "vite": "7.3.7",
-    "vitest": "5.0.5"
+    "vitest": "5.0.5",
+    "wrangler": "4.163.0"
   }
 }

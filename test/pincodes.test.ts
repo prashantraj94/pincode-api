@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { PinDirectory, placeName, type PinData } from '../src/lookup';
-import { answer, startPinApi } from '../src/server';
+import { answer } from '../src/api';
+import { startPinApi } from '../src/server';
 import { TINY_PINS } from './pin-fixture';
 
 const tiny = new PinDirectory(TINY_PINS);

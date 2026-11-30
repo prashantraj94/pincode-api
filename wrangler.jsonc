@@ -1,0 +1,12 @@
+// Cloudflare Workers settings (free plan). `npm run dev` runs it on this computer; `npm run deploy` puts it online.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "pincode-api",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-11-16",
+  // the address it gets: https://pincode-api.<your-account>.workers.dev (a custom domain can come later)
+  "workers_dev": true,
+  "preview_urls": false,
+  // keep the Worker's logs (requests and errors) in the Cloudflare dashboard; included in the free plan
+  "observability": { "enabled": true }
+}

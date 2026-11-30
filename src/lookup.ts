@@ -109,6 +109,8 @@ const words = (s: string) => ` ${placeName(s)} `;
 export class PinDirectory {
   private byDistrict = new Map<string, string[]>();
   private byState = new Map<string, string[]>();
+  /** [office name as placeName spells it, its PIN code], sorted by name (see officePins) */
+  private offices: [string, string][] = [];
 
   constructor(private readonly data: PinData) {
     for (const [pin, p] of Object.entries(data.pins)) {
@@ -116,7 +118,9 @@ export class PinDirectory {
       const s = placeName(p.s);
       (this.byDistrict.get(d) ?? this.byDistrict.set(d, []).get(d)!).push(pin);
       (this.byState.get(s) ?? this.byState.set(s, []).get(s)!).push(pin);
+      for (const o of p.o) this.offices.push([placeName(o), pin]);
     }
+    this.offices.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   }
 
   get size() {
@@ -151,9 +155,7 @@ export class PinDirectory {
     const districts = Array.from(this.byDistrict.keys()).filter((d) => words(d).includes(` ${name} `));
     if (districts.length) return { city, matchedBy: 'district', places: districts, ...order(districts.flatMap((d) => this.byDistrict.get(d)!)) };
     // a town that is no district: the PIN codes of the post offices of that name
-    const offices = Object.entries(this.data.pins)
-      .filter(([, p]) => p.o.some((o) => placeName(o) === name || placeName(o).startsWith(`${name} `)))
-      .map(([pin]) => pin);
+    const offices = this.officePins(name);
     if (offices.length) return { city, matchedBy: 'office', places: Array.from(new Set(offices.map((p) => placeName(this.data.pins[p].d)))), ...order(offices) };
     return undefined;
   }
@@ -176,6 +178,26 @@ export class PinDirectory {
       state: info.state,
       why: correct ? `${pin} is in ${where} - ${city}.` : `${pin} is in ${where} - not ${city}.`,
     };
+  }
+
+  /** PIN codes with a post office named `name`, or `name` and more words ("LONAVALA BAZAR"), in PIN code order. */
+  private officePins(name: string): string[] {
+    // the office names are sorted once, at the start: the names that start with `name` sit together, found by a
+    // binary search (reading all 1.6 lakh offices for each question took ~40 ms, too slow for a free Cloudflare Worker)
+    const list = this.offices;
+    let lo = 0;
+    let hi = list.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (list[mid][0] < name) lo = mid + 1;
+      else hi = mid;
+    }
+    const pins = new Set<string>();
+    for (let i = lo; i < list.length && list[i][0].startsWith(name); i++) {
+      const o = list[i][0];
+      if (o.length === name.length || o[name.length] === ' ') pins.add(list[i][1]);
+    }
+    return Array.from(pins).sort();
   }
 
   /** A state too big to be one city ("Gujarat"). */
