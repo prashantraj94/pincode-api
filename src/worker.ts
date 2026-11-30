@@ -1,7 +1,7 @@
 // The API on Cloudflare Workers. Each question is answered by answer() (src/api.ts); this file is the door around it:
 //
 //   1. HTTPS only: a plain http:// request is refused (an API key must never travel unencrypted).
-//   2. CORS: any web page may call the API from a browser.
+//   2. CORS: any web page may call the API from a browser. GET / is the docs page; GET /api/v1/openapi.json the spec.
 //   (Every answer, errors included, carries the data's credit: withCredit() in src/api.ts.)
 //   3. API keys (header `x-api-key`), made by the owner with `npm run key:new` and switched off with `npm run key:off`.
 //      Only a SHA-256 hash of each key is stored (KV namespace KEYS), never the key itself.
@@ -11,8 +11,10 @@
 //
 // The PIN code directory is bundled into the Worker and indexed once, when Cloudflare starts it (the start is not
 // counted against a request's CPU time), so each question takes well under a millisecond.
+import spec from '../docs/openapi.json';
 import pins from '../data/pincodes.json';
 import { answer, CREDIT_HEADERS, MAX_BODY, TOO_BIG, withCredit, type Reply } from './api';
+import { DOCS_HTML } from './docs';
 import { allow, ANON_PER_MINUTE, callerOf, KEY_PER_MINUTE, sha256, type Env, type KeyRecord } from './keys';
 
 // the rate limit's Durable Object class: Cloudflare finds it among the main module's exports
@@ -91,6 +93,14 @@ export default {
       const local = url.hostname === 'localhost' || url.hostname === '127.0.0.1';
       if (url.protocol !== 'https:' && !local) return error(403, `Use https:// - plain http is not accepted. Try https://${url.host}${url.pathname}`);
       if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...CORS, ...CREDIT_HEADERS } });
+      // the docs: the home page and the OpenAPI spec (not rate-limited; they are the same for everyone)
+      const page = url.pathname.replace(/\/+$/, '') || '/';
+      if (request.method === 'GET' && (page === '/' || page === '/api/v1' || page === '/docs')) {
+        return new Response(DOCS_HTML, { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=300', ...CREDIT_HEADERS } });
+      }
+      if (request.method === 'GET' && page === '/api/v1/openapi.json') {
+        return new Response(JSON.stringify(spec), { headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'public, max-age=300', ...CORS, ...CREDIT_HEADERS } });
+      }
 
       const reply = async (limits: Record<string, string>) => {
         const body = request.method === 'POST' ? await readBody(request) : '';

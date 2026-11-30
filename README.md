@@ -5,6 +5,11 @@ code belongs to a city.
 
 **Base address:** `https://pincode-api.pinlookup.workers.dev/api/v1`
 
+- **Docs (try it in the browser):** https://pincode-api.pinlookup.workers.dev
+- **OpenAPI spec:** https://pincode-api.pinlookup.workers.dev/api/v1/openapi.json (also [docs/openapi.json](docs/openapi.json))
+- **Postman collection:** [docs/pincode-api.postman_collection.json](docs/pincode-api.postman_collection.json): in
+  Postman, Import, then pick the file. Every request is ready to send, with saved example answers (errors included).
+
 ## Data credit
 
 PIN code data: **India Post, via data.gov.in, Government Open Data License - India**
@@ -60,3 +65,9 @@ Errors are JSON: `{"error": "what went wrong and what to do", "credit": "..."}`.
 | 405 | Only GET and POST |
 | 413 | The body is over 10 KB |
 | 429 | Too many requests: wait a minute (`Retry-After: 60`) |
+
+## Keeping the docs right
+
+The spec and the Postman collection are made from real answers: `npm run docs` sends every example to the API code
+and writes what comes back. `npm test` fails when they are out of date. After changing an answer: `npm run docs`,
+`npm test`, `npm run deploy`.

@@ -14,9 +14,11 @@
     "key:new": "node node_modules/esbuild/bin/esbuild scripts/keys.ts --bundle --platform=node --outfile=out/keys.cjs --log-level=warning && node out/keys.cjs new",
     "key:list": "node node_modules/esbuild/bin/esbuild scripts/keys.ts --bundle --platform=node --outfile=out/keys.cjs --log-level=warning && node out/keys.cjs list",
     "key:off": "node node_modules/esbuild/bin/esbuild scripts/keys.ts --bundle --platform=node --outfile=out/keys.cjs --log-level=warning && node out/keys.cjs off",
-    "key:on": "node node_modules/esbuild/bin/esbuild scripts/keys.ts --bundle --platform=node --outfile=out/keys.cjs --log-level=warning && node out/keys.cjs on"
+    "key:on": "node node_modules/esbuild/bin/esbuild scripts/keys.ts --bundle --platform=node --outfile=out/keys.cjs --log-level=warning && node out/keys.cjs on",
+    "docs": "node node_modules/esbuild/bin/esbuild scripts/docs.ts --bundle --platform=node --outfile=out/docs.cjs --log-level=warning && node out/docs.cjs"
   },
   "devDependencies": {
+    "@apidevtools/swagger-parser": "13.1.0",
     "@types/node": "26.6.5",
     "esbuild": "0.25.12",
     "typescript": "7.0.2",

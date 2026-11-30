@@ -1,0 +1,1203 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "PIN code API (India)",
+    "version": "1.0.0",
+    "description": "Free REST API for India's PIN codes: look up a PIN code, list a city's PIN codes, and check whether a PIN code belongs to a city or a state.\n\n**Data credit:** India Post, via data.gov.in, Government Open Data License - India ([licence](https://www.data.gov.in/Godl)). Every answer carries it in a `credit` field and an `x-data-credit` header; keep it with the data if you show or pass it on.\n\n**Limits:** 30 requests a minute per IP address without a key, 120 a minute with an API key (header `x-api-key`; keys are free, ask the owner). HTTPS only. CORS is open.\n\nEvery question can be asked with POST (values in a JSON body) or GET (values in the address); the answers are the same. Errors are JSON: `{\"error\": \"...\", \"credit\": \"...\"}`.",
+    "license": {
+      "name": "Data: Government Open Data License - India",
+      "url": "https://www.data.gov.in/Godl"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://pincode-api.pinlookup.workers.dev/api/v1"
+    }
+  ],
+  "security": [
+    {},
+    {
+      "ApiKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "PIN codes",
+      "description": "Look up a PIN code"
+    },
+    {
+      "name": "Cities",
+      "description": "A city's PIN codes"
+    },
+    {
+      "name": "Check",
+      "description": "Does a PIN code belong to a city or state?"
+    },
+    {
+      "name": "About",
+      "description": "The data and the API"
+    }
+  ],
+  "paths": {
+    "/pincodes": {
+      "post": {
+        "operationId": "lookupPost",
+        "tags": [
+          "PIN codes"
+        ],
+        "summary": "Look up a PIN code",
+        "description": "District, state and post offices of a PIN code. `delivery` is true when post is delivered to addresses there.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PincodeBody"
+              },
+              "examples": {
+                "a-pin-code": {
+                  "summary": "A PIN code",
+                  "value": {
+                    "pincode": "411001"
+                  }
+                },
+                "a-pin-code-whose-state-is-inferred": {
+                  "summary": "A PIN code whose state is inferred",
+                  "value": {
+                    "pincode": "121999"
+                  }
+                },
+                "not-a-pin-code-400": {
+                  "summary": "Not a PIN code (400)",
+                  "value": {
+                    "pincode": "41100"
+                  }
+                },
+                "unknown-pin-code-404": {
+                  "summary": "Unknown PIN code (404)",
+                  "value": {
+                    "pincode": "999999"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinInfo"
+                },
+                "examples": {
+                  "a-pin-code": {
+                    "summary": "A PIN code",
+                    "description": "District, state and post offices of a PIN code.",
+                    "value": {
+                      "pincode": "411001",
+                      "district": "PUNE",
+                      "state": "MAHARASHTRA",
+                      "offices": [
+                        "Dr.B.A. Chowk",
+                        "N.W. College",
+                        "Pune Cantt East",
+                        "Sachapir Street",
+                        "Pune",
+                        "C D A (O)",
+                        "Ghorpuri Bazar",
+                        "Pune New Bazar"
+                      ],
+                      "delivery": true,
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "a-pin-code-whose-state-is-inferred": {
+                    "summary": "A PIN code whose state is inferred",
+                    "description": "India Post gives no state for this PIN code; it is taken from the PIN codes of the same area, and `stateInferred` says so.",
+                    "value": {
+                      "pincode": "121999",
+                      "district": "NA",
+                      "state": "HARYANA",
+                      "offices": [
+                        "NDC Faridabad"
+                      ],
+                      "delivery": true,
+                      "stateInferred": true,
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A value is missing or wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "not-a-pin-code-400": {
+                    "summary": "Not a PIN code (400)",
+                    "description": "A PIN code has 6 digits and does not start with 0.",
+                    "value": {
+                      "error": "A PIN code has 6 digits and does not start with 0.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "unknown-pin-code-404": {
+                    "summary": "Unknown PIN code (404)",
+                    "description": "Not in India Post's list.",
+                    "value": {
+                      "error": "999999 is not in India Post's list of PIN codes.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 10 KB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "body-too-big-413": {
+                    "summary": "Body too big (413)",
+                    "description": "Bodies over 10 KB are refused.",
+                    "value": {
+                      "error": "The body is too big (over 10 KB) - send only the PIN code, city and state.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pincodes/{pincode}": {
+      "get": {
+        "operationId": "lookupGet",
+        "tags": [
+          "PIN codes"
+        ],
+        "summary": "Look up a PIN code (GET)",
+        "description": "The same as POST /pincodes, with the PIN code in the address.",
+        "parameters": [
+          {
+            "name": "pincode",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{5}$"
+            },
+            "example": "411001"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinInfo"
+                },
+                "examples": {
+                  "a-pin-code-get": {
+                    "summary": "A PIN code (GET)",
+                    "description": "The same answer as POST /pincodes.",
+                    "value": {
+                      "pincode": "411001",
+                      "district": "PUNE",
+                      "state": "MAHARASHTRA",
+                      "offices": [
+                        "Dr.B.A. Chowk",
+                        "N.W. College",
+                        "Pune Cantt East",
+                        "Sachapir Street",
+                        "Pune",
+                        "C D A (O)",
+                        "Ghorpuri Bazar",
+                        "Pune New Bazar"
+                      ],
+                      "delivery": true,
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cities/pincodes": {
+      "post": {
+        "operationId": "cityPost",
+        "tags": [
+          "Cities"
+        ],
+        "summary": "A city's PIN codes",
+        "description": "Every PIN code of a city: by its district (Mumbai = MUMBAI and MUMBAI SUBURBAN), by its state for the small ones (Delhi, Chandigarh, Goa, Puducherry), or by its post offices (a town that is not a district). Old names work: Bombay, Bangalore, Madras, Gurgaon...",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CityBody"
+              },
+              "examples": {
+                "a-city-s-pin-codes": {
+                  "summary": "A city's PIN codes",
+                  "value": {
+                    "city": "Chandigarh"
+                  }
+                },
+                "a-town-found-by-its-post-office": {
+                  "summary": "A town found by its post office",
+                  "value": {
+                    "city": "Lonavala"
+                  }
+                },
+                "misspelt-city-404-didyoumean": {
+                  "summary": "Misspelt city (404, didYouMean)",
+                  "value": {
+                    "city": "Pnue"
+                  }
+                },
+                "a-state-is-not-a-city-404": {
+                  "summary": "A state is not a city (404)",
+                  "value": {
+                    "city": "Gujarat"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CityPins"
+                },
+                "examples": {
+                  "a-city-s-pin-codes": {
+                    "summary": "A city's PIN codes",
+                    "description": "PIN codes where post is delivered come first; `delivery` says how many.",
+                    "value": {
+                      "city": "Chandigarh",
+                      "matchedBy": "state",
+                      "places": [
+                        "CHANDIGARH"
+                      ],
+                      "pincodes": [
+                        "160001",
+                        "160002",
+                        "160003",
+                        "160004",
+                        "160006",
+                        "160009",
+                        "160011",
+                        "160012",
+                        "160014",
+                        "160015",
+                        "160017",
+                        "160018",
+                        "160019",
+                        "160020",
+                        "160022",
+                        "160023",
+                        "160025",
+                        "160030",
+                        "160036",
+                        "160043",
+                        "160047",
+                        "160101",
+                        "160102"
+                      ],
+                      "delivery": 23,
+                      "count": 23,
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "a-town-found-by-its-post-office": {
+                    "summary": "A town found by its post office",
+                    "description": "A town that is not a district is found by its post offices (`matchedBy: office`).",
+                    "value": {
+                      "city": "Lonavala",
+                      "matchedBy": "office",
+                      "places": [
+                        "PUNE"
+                      ],
+                      "pincodes": [
+                        "410401"
+                      ],
+                      "delivery": 1,
+                      "count": 1,
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "misspelt-city-404-didyoumean": {
+                    "summary": "Misspelt city (404, didYouMean)",
+                    "description": "Close names are offered.",
+                    "value": {
+                      "error": "No city \"Pnue\" in India Post's list.",
+                      "didYouMean": [
+                        "NUH",
+                        "PUNE"
+                      ],
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "a-state-is-not-a-city-404": {
+                    "summary": "A state is not a city (404)",
+                    "description": "A big state is not taken as a city (Delhi, Chandigarh, Goa and Puducherry are).",
+                    "value": {
+                      "error": "Gujarat is a state - give a city in it.",
+                      "didYouMean": [],
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/cities/{city}/pincodes": {
+      "get": {
+        "operationId": "cityGet",
+        "tags": [
+          "Cities"
+        ],
+        "summary": "A city's PIN codes (GET)",
+        "description": "The same as POST /cities/pincodes, with the city in the address.",
+        "parameters": [
+          {
+            "name": "city",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "Chandigarh"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CityPins"
+                },
+                "examples": {
+                  "a-city-s-pin-codes-get": {
+                    "summary": "A city's PIN codes (GET)",
+                    "description": "The same answer as POST /cities/pincodes.",
+                    "value": {
+                      "city": "Chandigarh",
+                      "matchedBy": "state",
+                      "places": [
+                        "CHANDIGARH"
+                      ],
+                      "pincodes": [
+                        "160001",
+                        "160002",
+                        "160003",
+                        "160004",
+                        "160006",
+                        "160009",
+                        "160011",
+                        "160012",
+                        "160014",
+                        "160015",
+                        "160017",
+                        "160018",
+                        "160019",
+                        "160020",
+                        "160022",
+                        "160023",
+                        "160025",
+                        "160030",
+                        "160036",
+                        "160043",
+                        "160047",
+                        "160101",
+                        "160102"
+                      ],
+                      "delivery": 23,
+                      "count": 23,
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/check": {
+      "post": {
+        "operationId": "checkPost",
+        "tags": [
+          "Check"
+        ],
+        "summary": "Is the PIN code in this city / state?",
+        "description": "Checks a PIN code against a city, a state, or both. Always 200 when the question could be asked: `correct` is the answer and `why` says it in plain words, with where the PIN code really is.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckBody"
+              },
+              "examples": {
+                "pin-code-in-the-city": {
+                  "summary": "PIN code in the city",
+                  "value": {
+                    "pincode": "411001",
+                    "city": "Pune"
+                  }
+                },
+                "pin-code-not-in-the-city": {
+                  "summary": "PIN code not in the city",
+                  "value": {
+                    "pincode": "400001",
+                    "city": "Pune"
+                  }
+                },
+                "pin-code-in-the-state": {
+                  "summary": "PIN code in the state",
+                  "value": {
+                    "pincode": "380001",
+                    "state": "Gujarat"
+                  }
+                },
+                "city-and-state-together": {
+                  "summary": "City and state together",
+                  "value": {
+                    "pincode": "411001",
+                    "city": "Pune",
+                    "state": "Gujarat"
+                  }
+                },
+                "misspelt-state-didyoumean": {
+                  "summary": "Misspelt state (didYouMean)",
+                  "value": {
+                    "pincode": "380001",
+                    "state": "Gujrat"
+                  }
+                },
+                "no-city-or-state-400": {
+                  "summary": "No city or state (400)",
+                  "value": {
+                    "pincode": "411001"
+                  }
+                },
+                "with-an-api-key": {
+                  "summary": "With an API key",
+                  "value": {
+                    "pincode": "411001",
+                    "city": "Pune"
+                  }
+                },
+                "wrong-api-key-401": {
+                  "summary": "Wrong API key (401)",
+                  "value": {
+                    "pincode": "411001",
+                    "city": "Pune"
+                  }
+                },
+                "switched-off-api-key-403": {
+                  "summary": "Switched-off API key (403)",
+                  "value": {
+                    "pincode": "411001",
+                    "city": "Pune"
+                  }
+                },
+                "too-many-requests-429": {
+                  "summary": "Too many requests (429)",
+                  "value": {
+                    "pincode": "411001",
+                    "city": "Pune"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinCheck"
+                },
+                "examples": {
+                  "pin-code-in-the-city": {
+                    "summary": "PIN code in the city",
+                    "description": "The main check: `correct` and a `why` in plain words.",
+                    "value": {
+                      "pincode": "411001",
+                      "city": "Pune",
+                      "correct": true,
+                      "district": "PUNE",
+                      "state": "MAHARASHTRA",
+                      "why": "411001 is in PUNE, MAHARASHTRA - Pune.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "pin-code-not-in-the-city": {
+                    "summary": "PIN code not in the city",
+                    "description": "Says where the PIN code really is.",
+                    "value": {
+                      "pincode": "400001",
+                      "city": "Pune",
+                      "correct": false,
+                      "district": "MUMBAI",
+                      "state": "MAHARASHTRA",
+                      "why": "400001 is in MUMBAI, MAHARASHTRA - not Pune.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "pin-code-in-the-state": {
+                    "summary": "PIN code in the state",
+                    "description": "A state instead of the city. Old names and short forms work (Orissa, J&K, UP, TN...).",
+                    "value": {
+                      "pincode": "380001",
+                      "correct": true,
+                      "district": "AHMADABAD",
+                      "state": "GUJARAT",
+                      "why": "380001 is in AHMADABAD, GUJARAT - Gujarat.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "city-and-state-together": {
+                    "summary": "City and state together",
+                    "description": "With both, `cityCorrect` and `stateCorrect` say which one matched.",
+                    "value": {
+                      "pincode": "411001",
+                      "city": "Pune",
+                      "correct": false,
+                      "cityCorrect": true,
+                      "stateCorrect": false,
+                      "district": "PUNE",
+                      "state": "MAHARASHTRA",
+                      "why": "411001 is in PUNE, MAHARASHTRA - Pune, but not Gujarat.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "misspelt-state-didyoumean": {
+                    "summary": "Misspelt state (didYouMean)",
+                    "description": "An unknown state name gets close names.",
+                    "value": {
+                      "pincode": "380001",
+                      "correct": false,
+                      "district": "AHMADABAD",
+                      "state": "GUJARAT",
+                      "why": "No state \"Gujrat\" in India Post's list - 380001 is in AHMADABAD, GUJARAT.",
+                      "didYouMean": [
+                        "GUJARAT"
+                      ],
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "with-an-api-key": {
+                    "summary": "With an API key",
+                    "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute.",
+                    "value": {
+                      "pincode": "411001",
+                      "city": "Pune",
+                      "correct": true,
+                      "district": "PUNE",
+                      "state": "MAHARASHTRA",
+                      "why": "411001 is in PUNE, MAHARASHTRA - Pune.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "A value is missing or wrong",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "no-city-or-state-400": {
+                    "summary": "No city or state (400)",
+                    "description": "Give a city, a state, or both.",
+                    "value": {
+                      "error": "Give the PIN code and a city, a state, or both - e.g. {\"pincode\": \"411001\", \"city\": \"Pune\"} or {\"pincode\": \"411001\", \"state\": \"Maharashtra\"}",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  },
+                  "body-is-not-json-400": {
+                    "summary": "Body is not JSON (400)",
+                    "description": "The body must be a JSON object.",
+                    "value": {
+                      "error": "The body must be JSON - e.g. {\"pincode\": \"411001\", \"city\": \"Pune\"} (in Postman: Body - raw - JSON).",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "The API key is not valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "wrong-api-key-401": {
+                    "summary": "Wrong API key (401)",
+                    "description": "Leave the header out to use the API without a key.",
+                    "value": {
+                      "error": "This API key is not valid. Check it, or leave the x-api-key header out to use the API without a key (at a lower rate).",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Plain http, or the API key is switched off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "switched-off-api-key-403": {
+                    "summary": "Switched-off API key (403)",
+                    "description": "The owner has switched this key off.",
+                    "value": {
+                      "error": "This API key has been switched off. Ask the owner of the API for a new one.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests: wait a minute",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                },
+                "example": 60
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "too-many-requests-429": {
+                    "summary": "Too many requests (429)",
+                    "description": "Over 30 a minute without a key (120 with one). Wait a minute (Retry-After: 60).",
+                    "value": {
+                      "error": "Too many requests: at most 30 a minute without an API key (send one in the x-api-key header for more). Wait a minute and try again.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "checkGet",
+        "tags": [
+          "Check"
+        ],
+        "summary": "Is the PIN code in this city / state? (GET)",
+        "description": "The same as POST /check, with the values in the query.",
+        "parameters": [
+          {
+            "name": "pincode",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "example": "411001"
+          },
+          {
+            "name": "city",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Pune"
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Maharashtra"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinCheck"
+                },
+                "examples": {
+                  "pin-code-in-the-city-get": {
+                    "summary": "PIN code in the city (GET)",
+                    "description": "The same answer as POST /check; `city`, `state` or both.",
+                    "value": {
+                      "pincode": "411001",
+                      "city": "Pune",
+                      "correct": true,
+                      "cityCorrect": true,
+                      "stateCorrect": true,
+                      "district": "PUNE",
+                      "state": "MAHARASHTRA",
+                      "why": "411001 is in PUNE, MAHARASHTRA - Pune, Maharashtra.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/health": {
+      "get": {
+        "operationId": "health",
+        "tags": [
+          "About"
+        ],
+        "summary": "The data's source, date and size",
+        "description": "Also shows that the API is up.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "examples": {
+                  "health": {
+                    "summary": "Health",
+                    "description": "The data's source, date and size.",
+                    "value": {
+                      "ok": true,
+                      "source": "India Post - All India Pincode Directory (data.gov.in, Government Open Data License - India)",
+                      "made": "2026-11-30",
+                      "offices": 165627,
+                      "pincodes": 19586,
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Plain http, or the API key is switched off",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "plain-http-403": {
+                    "summary": "Plain http (403)",
+                    "description": "Only https is accepted.",
+                    "value": {
+                      "error": "Use https:// - plain http is not accepted. Try https://pincode-api.pinlookup.workers.dev/api/v1/health",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "address-without-api-v1-404": {
+                    "summary": "Address without /api/v1 (404)",
+                    "description": "Every address starts with /api/v1.",
+                    "value": {
+                      "error": "Not found. Every address starts with /api/v1 - e.g. POST /api/v1/check with {\"pincode\": \"411001\", \"city\": \"Pune\"}",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "Only GET and POST",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "method-not-allowed-405": {
+                    "summary": "Method not allowed (405)",
+                    "description": "Only GET and POST: the API is read-only.",
+                    "value": {
+                      "error": "Only GET and POST - this API is read-only.",
+                      "credit": "India Post, via data.gov.in, Government Open Data License - India"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "ApiKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-api-key",
+        "description": "Optional. Raises the limit to 120 requests a minute."
+      }
+    },
+    "schemas": {
+      "PincodeBody": {
+        "type": "object",
+        "required": [
+          "pincode"
+        ],
+        "properties": {
+          "pincode": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "description": "6 digits, not starting with 0",
+            "examples": [
+              "411001"
+            ]
+          }
+        }
+      },
+      "CityBody": {
+        "type": "object",
+        "required": [
+          "city"
+        ],
+        "properties": {
+          "city": {
+            "type": "string",
+            "examples": [
+              "Mumbai"
+            ]
+          }
+        }
+      },
+      "CheckBody": {
+        "type": "object",
+        "required": [
+          "pincode"
+        ],
+        "anyOf": [
+          {
+            "required": [
+              "city"
+            ]
+          },
+          {
+            "required": [
+              "state"
+            ]
+          }
+        ],
+        "properties": {
+          "pincode": {
+            "type": [
+              "string",
+              "integer"
+            ],
+            "examples": [
+              "411001"
+            ]
+          },
+          "city": {
+            "type": "string",
+            "examples": [
+              "Pune"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "examples": [
+              "Maharashtra"
+            ]
+          }
+        }
+      },
+      "PinInfo": {
+        "type": "object",
+        "required": [
+          "pincode",
+          "district",
+          "state",
+          "offices",
+          "delivery",
+          "credit"
+        ],
+        "properties": {
+          "pincode": {
+            "type": "string"
+          },
+          "district": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "offices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "delivery": {
+            "type": "boolean",
+            "description": "Post is delivered to addresses with this PIN code"
+          },
+          "stateInferred": {
+            "type": "boolean",
+            "description": "Present (true) when India Post gives no state and it was taken from the PIN codes of the same area"
+          },
+          "credit": {
+            "type": "string",
+            "const": "India Post, via data.gov.in, Government Open Data License - India",
+            "description": "The data credit the licence requires; in every answer."
+          }
+        }
+      },
+      "CityPins": {
+        "type": "object",
+        "required": [
+          "city",
+          "matchedBy",
+          "places",
+          "pincodes",
+          "delivery",
+          "count",
+          "credit"
+        ],
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "matchedBy": {
+            "type": "string",
+            "enum": [
+              "district",
+              "state",
+              "office"
+            ]
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The districts (or state) it was matched to"
+          },
+          "pincodes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Delivery PIN codes first, then the rest"
+          },
+          "delivery": {
+            "type": "integer",
+            "description": "How many of `pincodes`, from the start, are delivered to"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "credit": {
+            "type": "string",
+            "const": "India Post, via data.gov.in, Government Open Data License - India",
+            "description": "The data credit the licence requires; in every answer."
+          }
+        }
+      },
+      "PinCheck": {
+        "type": "object",
+        "required": [
+          "pincode",
+          "correct",
+          "why",
+          "credit"
+        ],
+        "properties": {
+          "pincode": {
+            "type": "string"
+          },
+          "city": {
+            "type": "string",
+            "description": "The city asked about, if any"
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "cityCorrect": {
+            "type": "boolean",
+            "description": "With both a city and a state"
+          },
+          "stateCorrect": {
+            "type": "boolean",
+            "description": "With both a city and a state"
+          },
+          "unknown": {
+            "type": "boolean",
+            "description": "The PIN code is not valid or not in India Post's list"
+          },
+          "district": {
+            "type": "string",
+            "description": "Where the PIN code really is"
+          },
+          "state": {
+            "type": "string",
+            "description": "Where the PIN code really is"
+          },
+          "why": {
+            "type": "string"
+          },
+          "didYouMean": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credit": {
+            "type": "string",
+            "const": "India Post, via data.gov.in, Government Open Data License - India",
+            "description": "The data credit the licence requires; in every answer."
+          }
+        }
+      },
+      "Health": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean"
+          },
+          "source": {
+            "type": "string"
+          },
+          "made": {
+            "type": "string",
+            "format": "date"
+          },
+          "offices": {
+            "type": "integer"
+          },
+          "pincodes": {
+            "type": "integer"
+          },
+          "credit": {
+            "type": "string",
+            "const": "India Post, via data.gov.in, Government Open Data License - India",
+            "description": "The data credit the licence requires; in every answer."
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": [
+          "error",
+          "credit"
+        ],
+        "properties": {
+          "error": {
+            "type": "string"
+          },
+          "didYouMean": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "credit": {
+            "type": "string",
+            "const": "India Post, via data.gov.in, Government Open Data License - India",
+            "description": "The data credit the licence requires; in every answer."
+          }
+        }
+      }
+    }
+  }
+}

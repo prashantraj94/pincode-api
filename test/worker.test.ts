@@ -56,7 +56,7 @@ describe('the Worker: answers', () => {
     expect(await call(env, 'GET', '/api/v1/cities/Lonavala/pincodes')).toMatchObject({ status: 200, body: { matchedBy: 'office' } });
     expect(await call(env, 'GET', '/api/v1/health')).toMatchObject({ status: 200, body: { ok: true } });
     expect(await call(env, 'GET', '/api/v1/pincodes/12')).toMatchObject({ status: 400, body: { error: expect.any(String) } });
-    expect(await call(env, 'GET', '/')).toMatchObject({ status: 404, body: { error: expect.any(String) } });
+    expect(await call(env, 'GET', '/nothing')).toMatchObject({ status: 404, body: { error: expect.any(String) } });
     expect(await call(env, 'PUT', '/api/v1/check', { body: '{}' })).toMatchObject({ status: 405 });
     expect(await call(env, 'POST', '/api/v1/check', { body: 'not json' })).toMatchObject({ status: 400 });
   });
@@ -87,6 +87,22 @@ describe('the Worker: the data is credited in every answer (the licence requires
     }
     const pre = await call(env, 'OPTIONS', '/api/v1/check');
     expect(pre.headers.get('x-data-credit')).toBe(CREDIT);
+  });
+});
+
+describe('the Worker: docs', () => {
+  it('the home page is the docs; the spec is at /api/v1/openapi.json; neither is rate-limited', async () => {
+    const { env } = await makeEnv();
+    for (const path of ['/', '/api/v1', '/api/v1/', '/docs']) {
+      const res = await worker.fetch(new Request(`https://pincode-api.pinlookup.workers.dev${path}`), env);
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('content-type')).toBe('text/html; charset=utf-8');
+      expect(await res.text()).toContain('/api/v1/openapi.json');
+    }
+    const spec = await call(env, 'GET', '/api/v1/openapi.json');
+    expect(spec).toMatchObject({ status: 200, body: { openapi: '3.1.0', info: { title: 'PIN code API (India)' } } });
+    expect(spec.headers.get('access-control-allow-origin')).toBe('*');
+    for (let i = 0; i < ANON_PER_MINUTE + 5; i++) expect((await call(env, 'GET', '/api/v1/openapi.json')).status).toBe(200);
   });
 });
 

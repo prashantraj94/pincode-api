@@ -1,0 +1,2317 @@
+{
+  "info": {
+    "name": "PIN code API (India)",
+    "description": "Free REST API for India's PIN codes. Docs: https://pincode-api.pinlookup.workers.dev\n\nData credit: India Post, via data.gov.in, Government Open Data License - India (https://www.data.gov.in/Godl).\n\nNo key needed (30 requests a minute). With a key, set the collection variable apiKey and use the \"With an API key\" request (120 a minute).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://pincode-api.pinlookup.workers.dev/api/v1"
+    },
+    {
+      "key": "apiKey",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Look up a PIN code",
+      "item": [
+        {
+          "name": "A PIN code",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"411001\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pincodes"
+              ]
+            },
+            "description": "District, state and post offices of a PIN code."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "A PIN code",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"411001\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "pincodes"
+                  ]
+                },
+                "description": "District, state and post offices of a PIN code."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"411001\",\n  \"district\": \"PUNE\",\n  \"state\": \"MAHARASHTRA\",\n  \"offices\": [\n    \"Dr.B.A. Chowk\",\n    \"N.W. College\",\n    \"Pune Cantt East\",\n    \"Sachapir Street\",\n    \"Pune\",\n    \"C D A (O)\",\n    \"Ghorpuri Bazar\",\n    \"Pune New Bazar\"\n  ],\n  \"delivery\": true,\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            },
+            {
+              "name": "Body too big (413)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "(over 10 KB)",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "pincodes"
+                  ]
+                },
+                "description": "Bodies over 10 KB are refused."
+              },
+              "status": "The body is over 10 KB",
+              "code": 413,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"The body is too big (over 10 KB) - send only the PIN code, city and state.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "A PIN code whose state is inferred",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"121999\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pincodes"
+              ]
+            },
+            "description": "India Post gives no state for this PIN code; it is taken from the PIN codes of the same area, and `stateInferred` says so."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "A PIN code whose state is inferred",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"121999\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "pincodes"
+                  ]
+                },
+                "description": "India Post gives no state for this PIN code; it is taken from the PIN codes of the same area, and `stateInferred` says so."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"121999\",\n  \"district\": \"NA\",\n  \"state\": \"HARYANA\",\n  \"offices\": [\n    \"NDC Faridabad\"\n  ],\n  \"delivery\": true,\n  \"stateInferred\": true,\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Not a PIN code (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"41100\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pincodes"
+              ]
+            },
+            "description": "A PIN code has 6 digits and does not start with 0."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Not a PIN code (400)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"41100\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "pincodes"
+                  ]
+                },
+                "description": "A PIN code has 6 digits and does not start with 0."
+              },
+              "status": "A value is missing or wrong",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"A PIN code has 6 digits and does not start with 0.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Unknown PIN code (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"999999\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pincodes"
+              ]
+            },
+            "description": "Not in India Post's list."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Unknown PIN code (404)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"999999\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "pincodes"
+                  ]
+                },
+                "description": "Not in India Post's list."
+              },
+              "status": "Not found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"999999 is not in India Post's list of PIN codes.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "A PIN code (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/pincodes/411001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "pincodes",
+                "411001"
+              ]
+            },
+            "description": "The same answer as POST /pincodes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "A PIN code (GET)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/pincodes/411001",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "pincodes",
+                    "411001"
+                  ]
+                },
+                "description": "The same answer as POST /pincodes."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"411001\",\n  \"district\": \"PUNE\",\n  \"state\": \"MAHARASHTRA\",\n  \"offices\": [\n    \"Dr.B.A. Chowk\",\n    \"N.W. College\",\n    \"Pune Cantt East\",\n    \"Sachapir Street\",\n    \"Pune\",\n    \"C D A (O)\",\n    \"Ghorpuri Bazar\",\n    \"Pune New Bazar\"\n  ],\n  \"delivery\": true,\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "A city's PIN codes",
+      "item": [
+        {
+          "name": "A city's PIN codes",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"city\":\"Chandigarh\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cities/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cities",
+                "pincodes"
+              ]
+            },
+            "description": "PIN codes where post is delivered come first; `delivery` says how many."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "A city's PIN codes",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"city\":\"Chandigarh\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cities/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cities",
+                    "pincodes"
+                  ]
+                },
+                "description": "PIN codes where post is delivered come first; `delivery` says how many."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"city\": \"Chandigarh\",\n  \"matchedBy\": \"state\",\n  \"places\": [\n    \"CHANDIGARH\"\n  ],\n  \"pincodes\": [\n    \"160001\",\n    \"160002\",\n    \"160003\",\n    \"160004\",\n    \"160006\",\n    \"160009\",\n    \"160011\",\n    \"160012\",\n    \"160014\",\n    \"160015\",\n    \"160017\",\n    \"160018\",\n    \"160019\",\n    \"160020\",\n    \"160022\",\n    \"160023\",\n    \"160025\",\n    \"160030\",\n    \"160036\",\n    \"160043\",\n    \"160047\",\n    \"160101\",\n    \"160102\"\n  ],\n  \"delivery\": 23,\n  \"count\": 23,\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "A town found by its post office",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"city\":\"Lonavala\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cities/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cities",
+                "pincodes"
+              ]
+            },
+            "description": "A town that is not a district is found by its post offices (`matchedBy: office`)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "A town found by its post office",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"city\":\"Lonavala\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cities/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cities",
+                    "pincodes"
+                  ]
+                },
+                "description": "A town that is not a district is found by its post offices (`matchedBy: office`)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"city\": \"Lonavala\",\n  \"matchedBy\": \"office\",\n  \"places\": [\n    \"PUNE\"\n  ],\n  \"pincodes\": [\n    \"410401\"\n  ],\n  \"delivery\": 1,\n  \"count\": 1,\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Misspelt city (404, didYouMean)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"city\":\"Pnue\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cities/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cities",
+                "pincodes"
+              ]
+            },
+            "description": "Close names are offered."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Misspelt city (404, didYouMean)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"city\":\"Pnue\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cities/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cities",
+                    "pincodes"
+                  ]
+                },
+                "description": "Close names are offered."
+              },
+              "status": "Not found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"No city \\\"Pnue\\\" in India Post's list.\",\n  \"didYouMean\": [\n    \"NUH\",\n    \"PUNE\"\n  ],\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "A state is not a city (404)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"city\":\"Gujarat\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cities/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cities",
+                "pincodes"
+              ]
+            },
+            "description": "A big state is not taken as a city (Delhi, Chandigarh, Goa and Puducherry are)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "A state is not a city (404)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"city\":\"Gujarat\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/cities/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cities",
+                    "pincodes"
+                  ]
+                },
+                "description": "A big state is not taken as a city (Delhi, Chandigarh, Goa and Puducherry are)."
+              },
+              "status": "Not found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"Gujarat is a state - give a city in it.\",\n  \"didYouMean\": [],\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "A city's PIN codes (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/cities/Chandigarh/pincodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cities",
+                "Chandigarh",
+                "pincodes"
+              ]
+            },
+            "description": "The same answer as POST /cities/pincodes."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "A city's PIN codes (GET)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/cities/Chandigarh/pincodes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "cities",
+                    "Chandigarh",
+                    "pincodes"
+                  ]
+                },
+                "description": "The same answer as POST /cities/pincodes."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"city\": \"Chandigarh\",\n  \"matchedBy\": \"state\",\n  \"places\": [\n    \"CHANDIGARH\"\n  ],\n  \"pincodes\": [\n    \"160001\",\n    \"160002\",\n    \"160003\",\n    \"160004\",\n    \"160006\",\n    \"160009\",\n    \"160011\",\n    \"160012\",\n    \"160014\",\n    \"160015\",\n    \"160017\",\n    \"160018\",\n    \"160019\",\n    \"160020\",\n    \"160022\",\n    \"160023\",\n    \"160025\",\n    \"160030\",\n    \"160036\",\n    \"160043\",\n    \"160047\",\n    \"160101\",\n    \"160102\"\n  ],\n  \"delivery\": 23,\n  \"count\": 23,\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Check a PIN code against a city or state",
+      "item": [
+        {
+          "name": "PIN code in the city",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "The main check: `correct` and a `why` in plain words."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "PIN code in the city",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "The main check: `correct` and a `why` in plain words."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"411001\",\n  \"city\": \"Pune\",\n  \"correct\": true,\n  \"district\": \"PUNE\",\n  \"state\": \"MAHARASHTRA\",\n  \"why\": \"411001 is in PUNE, MAHARASHTRA - Pune.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            },
+            {
+              "name": "Switched-off API key (403)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "pk_EXAMPLE_switched_off_key"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "The owner has switched this key off."
+              },
+              "status": "Plain http, or the API key is switched off",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"This API key has been switched off. Ask the owner of the API for a new one.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            },
+            {
+              "name": "Too many requests (429)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "Over 30 a minute without a key (120 with one). Wait a minute (Retry-After: 60)."
+              },
+              "status": "Too many requests: wait a minute",
+              "code": 429,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "retry-after",
+                  "value": "60"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"Too many requests: at most 30 a minute without an API key (send one in the x-api-key header for more). Wait a minute and try again.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PIN code not in the city",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"400001\",\"city\":\"Pune\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "Says where the PIN code really is."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "PIN code not in the city",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"400001\",\"city\":\"Pune\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "Says where the PIN code really is."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"400001\",\n  \"city\": \"Pune\",\n  \"correct\": false,\n  \"district\": \"MUMBAI\",\n  \"state\": \"MAHARASHTRA\",\n  \"why\": \"400001 is in MUMBAI, MAHARASHTRA - not Pune.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PIN code in the state",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"380001\",\"state\":\"Gujarat\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "A state instead of the city. Old names and short forms work (Orissa, J&K, UP, TN...)."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "PIN code in the state",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"380001\",\"state\":\"Gujarat\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "A state instead of the city. Old names and short forms work (Orissa, J&K, UP, TN...)."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"380001\",\n  \"correct\": true,\n  \"district\": \"AHMADABAD\",\n  \"state\": \"GUJARAT\",\n  \"why\": \"380001 is in AHMADABAD, GUJARAT - Gujarat.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "City and state together",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\",\"state\":\"Gujarat\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "With both, `cityCorrect` and `stateCorrect` say which one matched."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "City and state together",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\",\"state\":\"Gujarat\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "With both, `cityCorrect` and `stateCorrect` say which one matched."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"411001\",\n  \"city\": \"Pune\",\n  \"correct\": false,\n  \"cityCorrect\": true,\n  \"stateCorrect\": false,\n  \"district\": \"PUNE\",\n  \"state\": \"MAHARASHTRA\",\n  \"why\": \"411001 is in PUNE, MAHARASHTRA - Pune, but not Gujarat.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Misspelt state (didYouMean)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"380001\",\"state\":\"Gujrat\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "An unknown state name gets close names."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Misspelt state (didYouMean)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"380001\",\"state\":\"Gujrat\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "An unknown state name gets close names."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"380001\",\n  \"correct\": false,\n  \"district\": \"AHMADABAD\",\n  \"state\": \"GUJARAT\",\n  \"why\": \"No state \\\"Gujrat\\\" in India Post's list - 380001 is in AHMADABAD, GUJARAT.\",\n  \"didYouMean\": [\n    \"GUJARAT\"\n  ],\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "No city or state (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"411001\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "Give a city, a state, or both."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "No city or state (400)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"411001\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "Give a city, a state, or both."
+              },
+              "status": "A value is missing or wrong",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"Give the PIN code and a city, a state, or both - e.g. {\\\"pincode\\\": \\\"411001\\\", \\\"city\\\": \\\"Pune\\\"} or {\\\"pincode\\\": \\\"411001\\\", \\\"state\\\": \\\"Maharashtra\\\"}\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Body is not JSON (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "pincode=411001&city=Pune",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "The body must be a JSON object."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 400', () => pm.response.to.have.status(400));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Body is not JSON (400)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "pincode=411001&city=Pune",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "The body must be a JSON object."
+              },
+              "status": "A value is missing or wrong",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"The body must be JSON - e.g. {\\\"pincode\\\": \\\"411001\\\", \\\"city\\\": \\\"Pune\\\"} (in Postman: Body - raw - JSON).\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "With an API key",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "{{apiKey}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200, or 401 if {{apiKey}} is not set to a real key', () => pm.expect(pm.response.code).to.be.oneOf([200, 401]));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "With an API key",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "{{apiKey}}"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "120 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"411001\",\n  \"city\": \"Pune\",\n  \"correct\": true,\n  \"district\": \"PUNE\",\n  \"state\": \"MAHARASHTRA\",\n  \"why\": \"411001 is in PUNE, MAHARASHTRA - Pune.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Wrong API key (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "content-type",
+                "value": "application/json"
+              },
+              {
+                "key": "x-api-key",
+                "value": "pk_wrong"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/check",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ]
+            },
+            "description": "Leave the header out to use the API without a key."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Wrong API key (401)",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "content-type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "x-api-key",
+                    "value": "pk_wrong"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\"pincode\":\"411001\",\"city\":\"Pune\"}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/check",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ]
+                },
+                "description": "Leave the header out to use the API without a key."
+              },
+              "status": "The API key is not valid",
+              "code": 401,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"This API key is not valid. Check it, or leave the x-api-key header out to use the API without a key (at a lower rate).\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "PIN code in the city (GET)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/check?pincode=411001&city=Pune&state=Maharashtra",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "check"
+              ],
+              "query": [
+                {
+                  "key": "pincode",
+                  "value": "411001"
+                },
+                {
+                  "key": "city",
+                  "value": "Pune"
+                },
+                {
+                  "key": "state",
+                  "value": "Maharashtra"
+                }
+              ]
+            },
+            "description": "The same answer as POST /check; `city`, `state` or both."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "PIN code in the city (GET)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/check?pincode=411001&city=Pune&state=Maharashtra",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "check"
+                  ],
+                  "query": [
+                    {
+                      "key": "pincode",
+                      "value": "411001"
+                    },
+                    {
+                      "key": "city",
+                      "value": "Pune"
+                    },
+                    {
+                      "key": "state",
+                      "value": "Maharashtra"
+                    }
+                  ]
+                },
+                "description": "The same answer as POST /check; `city`, `state` or both."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"pincode\": \"411001\",\n  \"city\": \"Pune\",\n  \"correct\": true,\n  \"cityCorrect\": true,\n  \"stateCorrect\": true,\n  \"district\": \"PUNE\",\n  \"state\": \"MAHARASHTRA\",\n  \"why\": \"411001 is in PUNE, MAHARASHTRA - Pune, Maharashtra.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "About the API, and general errors",
+      "item": [
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "The data's source, date and size."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Health",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                },
+                "description": "The data's source, date and size."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"ok\": true,\n  \"source\": \"India Post - All India Pincode Directory (data.gov.in, Government Open Data License - India)\",\n  \"made\": \"2026-11-30\",\n  \"offices\": 165627,\n  \"pincodes\": 19586,\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Plain http (403)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "http://pincode-api.pinlookup.workers.dev/api/v1/health",
+              "protocol": "http",
+              "host": [
+                "pincode-api",
+                "pinlookup",
+                "workers",
+                "dev"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "health"
+              ]
+            },
+            "description": "Only https is accepted."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 403', () => pm.response.to.have.status(403));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Plain http (403)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "http://pincode-api.pinlookup.workers.dev/api/v1/health",
+                  "protocol": "http",
+                  "host": [
+                    "pincode-api",
+                    "pinlookup",
+                    "workers",
+                    "dev"
+                  ],
+                  "path": [
+                    "api",
+                    "v1",
+                    "health"
+                  ]
+                },
+                "description": "Only https is accepted."
+              },
+              "status": "Plain http, or the API key is switched off",
+              "code": 403,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"Use https:// - plain http is not accepted. Try https://pincode-api.pinlookup.workers.dev/api/v1/health\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Address without /api/v1 (404)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://pincode-api.pinlookup.workers.dev/api/health",
+              "protocol": "https",
+              "host": [
+                "pincode-api",
+                "pinlookup",
+                "workers",
+                "dev"
+              ],
+              "path": [
+                "api",
+                "health"
+              ]
+            },
+            "description": "Every address starts with /api/v1."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 404', () => pm.response.to.have.status(404));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Address without /api/v1 (404)",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "https://pincode-api.pinlookup.workers.dev/api/health",
+                  "protocol": "https",
+                  "host": [
+                    "pincode-api",
+                    "pinlookup",
+                    "workers",
+                    "dev"
+                  ],
+                  "path": [
+                    "api",
+                    "health"
+                  ]
+                },
+                "description": "Every address starts with /api/v1."
+              },
+              "status": "Not found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"Not found. Every address starts with /api/v1 - e.g. POST /api/v1/check with {\\\"pincode\\\": \\\"411001\\\", \\\"city\\\": \\\"Pune\\\"}\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "Method not allowed (405)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/health",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "health"
+              ]
+            },
+            "description": "Only GET and POST: the API is read-only."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 405', () => pm.response.to.have.status(405));",
+                  "pm.test('the data credit is there', () => pm.expect(pm.response.json().credit).to.eql(\"India Post, via data.gov.in, Government Open Data License - India\"));"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "Method not allowed (405)",
+              "originalRequest": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/health",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "health"
+                  ]
+                },
+                "description": "Only GET and POST: the API is read-only."
+              },
+              "status": "Only GET and POST",
+              "code": 405,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "content-type",
+                  "value": "application/json; charset=utf-8"
+                },
+                {
+                  "key": "x-ratelimit-limit",
+                  "value": "30 per minute"
+                },
+                {
+                  "key": "x-data-credit",
+                  "value": "India Post, via data.gov.in, Government Open Data License - India"
+                }
+              ],
+              "body": "{\n  \"error\": \"Only GET and POST - this API is read-only.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -68,7 +68,9 @@ Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30;
 4. (done 2026-12-01: `credit` field + `x-data-credit` header on every answer via `withCredit()` in `src/api.ts`;
    README.md; licence page is https://www.data.gov.in/Godl) **Credit the data in every answer and in the docs:** "India Post, via data.gov.in, Government Open Data License -
    India". The licence requires attribution.
-5. Docs: an OpenAPI spec and a Postman collection with examples, including error answers.
+5. (done 2026-12-01: `npm run docs` -> docs/openapi.json + docs/pincode-api.postman_collection.json (v2.1, for the
+   Import button), made by scripts/docs.ts from real answers; test/docs.test.ts keeps them current; GET / on the Worker
+   is a Swagger UI page, GET /api/v1/openapi.json the spec) Docs: an OpenAPI spec and a Postman collection with examples, including error answers.
 6. Tests pass locally, then one live check after deploy.
 7. Keeping the data current: a documented re-run of `build:data` when India Post updates the directory.
 
