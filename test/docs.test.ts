@@ -5,6 +5,8 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import SwaggerParser from '@apidevtools/swagger-parser';
 import { buildDocs, CASES } from '../scripts/docs';
+import { DOCS_HTML } from '../src/docs';
+import { TERMS } from '../src/terms';
 
 const saved = (f: string) => JSON.parse(readFileSync(join(__dirname, '..', 'docs', f), 'utf8'));
 
@@ -25,5 +27,14 @@ describe('the docs', () => {
     expect(items.length).toBe(CASES.filter((c) => !c.exampleOnly).length);
     const codes = new Set(items.flatMap((i) => i.response.map((r) => r.code)));
     for (const code of [200, 400, 401, 403, 404, 405, 413, 429]) expect(codes, String(code)).toContain(code);
+  });
+});
+
+describe('the terms of use', () => {
+  it('the README has every line of them (the docs page is made from the same list)', () => {
+    const readme = readFileSync(join(__dirname, '..', 'README.md'), 'utf8');
+    for (const t of TERMS) expect(readme, t.slice(0, 40)).toContain(t);
+    expect(DOCS_HTML).toContain('id="terms"');
+    expect((DOCS_HTML.match(/<li>/g) ?? []).length).toBe(TERMS.length);
   });
 });

@@ -191,6 +191,7 @@ function openapi(answers: Map<Case, Answer>) {
         'Every question can be asked with POST (values in a JSON body) or GET (values in the address); the answers are the same. Errors are JSON: `{"error": "...", "credit": "..."}`.',
       ].join('\n'),
       license: { name: 'Data: Government Open Data License - India', url: 'https://www.data.gov.in/Godl' },
+      termsOfService: `${LIVE}/#terms`,
     },
     servers: [{ url: BASE }],
     security: [{}, { ApiKey: [] }],
