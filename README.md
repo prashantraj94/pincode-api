@@ -1,7 +1,7 @@
 # PIN code API (India)
 
 A free, public REST API for India's PIN codes: look up a PIN code, list a city's PIN codes, and check whether a PIN
-code belongs to a city.
+code belongs to a city or a state. Live, documented and tested, running on Cloudflare's free plan.
 
 **Base address:** `https://pincode-api.pinlookup.workers.dev/api/v1`
 
@@ -9,6 +9,47 @@ code belongs to a city.
 - **OpenAPI spec:** https://pincode-api.pinlookup.workers.dev/api/v1/openapi.json (also [docs/openapi.json](docs/openapi.json))
 - **Postman collection:** [docs/pincode-api.postman_collection.json](docs/pincode-api.postman_collection.json): in
   Postman, Import, then pick the file. Every request is ready to send, with saved example answers (errors included).
+
+## How it's built
+
+- **TypeScript on Cloudflare Workers**, no database. A build script condenses India Post's directory (1,65,627 post
+  offices in an Excel file) into 19,586 PIN codes, bundled with the Worker and indexed in memory at start-up. Each
+  answer takes well under a millisecond.
+- **One core, several hosts:** `answer()` ([src/api.ts](src/api.ts)) is the whole API as a pure function. The Worker
+  ([src/worker.ts](src/worker.ts)) adds HTTPS only, CORS, API keys and the rate limit; a small Node server runs it
+  locally.
+- **Rate limiting, measured:** Cloudflare's built-in rate limiter and an in-memory counter both let 100 requests in
+  6 seconds through on the live API, because requests are spread over many machines. One global Durable Object fixed
+  that but added ~250 ms per request. The final design is one Durable Object counter per Cloudflare data centre:
+  exact, and the Worker stays at ~15 ms. IPv6 callers are counted per /64 network.
+- **Fits the free plan's 10 ms CPU limit:** searching 1.6 lakh post-office names took ~38 ms per request; a sorted
+  index with binary search brought it to ~0.1 ms, checked to give identical answers on 1,607 names.
+- **API keys** are made by the owner (`npm run key:new`); only their SHA-256 hashes are stored (Cloudflare KV), and
+  each can be switched off.
+- **Data quality:** India Post gives no state for 120 PIN codes; 118 get the state of their 3-digit sorting area
+  (where at least 95% agree), marked `stateInferred`; the other 2 stay unknown rather than guessed.
+- **Docs from real answers:** [scripts/docs.ts](scripts/docs.ts) sends 27 example requests (errors included) to the
+  Worker and writes the OpenAPI 3.1 spec and the Postman collection; a test fails if they drift from the API.
+- **Tests:** 30 Vitest tests (lookups, every error, keys, limits, docs, terms) and `npm run check:live`, 29 checks
+  against the live API.
+
+### Built with AI
+
+I set the goals and made the product decisions (the endpoints, values in POST bodies, the state check, how keys are
+given out, privacy and terms), and reviewed and tested each step. The code was written with
+[Claude Code](https://claude.com/claude-code), Anthropic's AI coding assistant, as a pair programmer: commits are
+marked `Co-Authored-By: Claude`, and [CLAUDE.md](CLAUDE.md) is the working brief it followed.
+
+### Run it yourself
+
+```sh
+npm install
+npm test          # 30 tests
+npm start         # the API on http://127.0.0.1:8787
+npm run dev       # the Worker locally, as Cloudflare runs it
+```
+
+Deploying needs a Cloudflare account (`npx wrangler login`, then `npm run deploy`).
 
 ## Data credit
 
@@ -86,3 +127,8 @@ When India Post publishes a new directory: see [docs/UPDATING-DATA.md](docs/UPDA
 The spec and the Postman collection are made from real answers: `npm run docs` sends every example to the API code
 and writes what comes back. `npm test` fails when they are out of date. After changing an answer: `npm run docs`,
 `npm test`, `npm run deploy`.
+
+## Licence
+
+The code is under the [MIT licence](LICENSE). The PIN code data is India Post's, via data.gov.in, under the
+[Government Open Data License - India](https://www.data.gov.in/Godl).
