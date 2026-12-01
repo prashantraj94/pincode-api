@@ -71,8 +71,9 @@ Endpoints (every address starts with `/api/v1`, decided by the owner 2026-11-30;
 5. (done 2026-12-01: `npm run docs` -> docs/openapi.json + docs/pincode-api.postman_collection.json (v2.1, for the
    Import button), made by scripts/docs.ts from real answers; test/docs.test.ts keeps them current; GET / on the Worker
    is a Swagger UI page, GET /api/v1/openapi.json the spec) Docs: an OpenAPI spec and a Postman collection with examples, including error answers.
-6. Tests pass locally, then one live check after deploy.
-7. Keeping the data current: a documented re-run of `build:data` when India Post updates the directory.
+6. (done 2026-12-02: `npm run check:live`) Tests pass locally, then one live check after deploy.
+7. (done 2026-12-02: docs/UPDATING-DATA.md; trial rebuild from the owner's Excel gave identical data; `npm run
+   check:live` checks the live API, `-- --limit` also the rate limit) Keeping the data current: a documented re-run of `build:data` when India Post updates the directory.
 
 ## Rules
 

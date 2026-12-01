@@ -76,6 +76,11 @@ Errors are JSON: `{"error": "what went wrong and what to do", "credit": "..."}`.
 6. The owner is not responsible for any loss or damage from using the API or its data.
 7. These terms may be updated here. Using the API means accepting the terms shown at the time.
 
+## Updating the data
+
+When India Post publishes a new directory: see [docs/UPDATING-DATA.md](docs/UPDATING-DATA.md) (download, `npm run build:data`,
+`npm run docs`, `npm test`, `npm run deploy`, `npm run check:live`).
+
 ## Keeping the docs right
 
 The spec and the Postman collection are made from real answers: `npm run docs` sends every example to the API code
