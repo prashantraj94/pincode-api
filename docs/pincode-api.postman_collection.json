@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "PIN code API (India)",
-    "description": "Free REST API for India's PIN codes. Docs: https://pincode-api.pinlookup.workers.dev\n\nData credit: India Post, via data.gov.in, Government Open Data License - India (https://www.data.gov.in/Godl).\n\nNo key needed (30 requests a minute). With a key, set the collection variable apiKey and use the \"With an API key\" request (120 a minute).",
+    "description": "Free REST API for India's PIN codes. Docs: https://pincode-api.pinlookup.workers.dev\n\nData credit: India Post, via data.gov.in, Government Open Data License - India (https://www.data.gov.in/Godl).\n\nNo key needed (30 requests a minute). With a key, set the collection variable apiKey and use the \"With an API key\" request (120 a minute). Get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -1114,7 +1114,7 @@
                   "value": "India Post, via data.gov.in, Government Open Data License - India"
                 }
               ],
-              "body": "{\n  \"error\": \"This API key has been switched off. Ask the owner of the API for a new one.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+              "body": "{\n  \"error\": \"This API key has been switched off. Ask for a new one: https://forms.gle/HoiDg3L7fFRSc1Mv5\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
             },
             {
               "name": "Too many requests (429)",
@@ -1163,7 +1163,7 @@
                   "value": "India Post, via data.gov.in, Government Open Data License - India"
                 }
               ],
-              "body": "{\n  \"error\": \"Too many requests: at most 30 a minute without an API key (send one in the x-api-key header for more). Wait a minute and try again.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+              "body": "{\n  \"error\": \"Too many requests: at most 30 a minute without an API key. For 120 a minute, get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5 (send it in the x-api-key header). Wait a minute and try again.\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
             }
           ]
         },
@@ -1763,7 +1763,7 @@
                 "check"
               ]
             },
-            "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute."
+            "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute. Get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5"
           },
           "event": [
             {
@@ -1809,7 +1809,7 @@
                     "check"
                   ]
                 },
-                "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute."
+                "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute. Get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5"
               },
               "status": "OK",
               "code": 200,
@@ -1926,7 +1926,7 @@
                   "value": "India Post, via data.gov.in, Government Open Data License - India"
                 }
               ],
-              "body": "{\n  \"error\": \"This API key is not valid. Check it, or leave the x-api-key header out to use the API without a key (at a lower rate).\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
+              "body": "{\n  \"error\": \"This API key is not valid. Check it, or leave the x-api-key header out to use the API without a key (at a lower rate). Get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5\",\n  \"credit\": \"India Post, via data.gov.in, Government Open Data License - India\"\n}"
             }
           ]
         },

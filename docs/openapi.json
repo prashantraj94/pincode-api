@@ -3,7 +3,7 @@
   "info": {
     "title": "PIN code API (India)",
     "version": "1.0.0",
-    "description": "Free REST API for India's PIN codes: look up a PIN code, list a city's PIN codes, and check whether a PIN code belongs to a city or a state.\n\n**Data credit:** India Post, via data.gov.in, Government Open Data License - India ([licence](https://www.data.gov.in/Godl)). Every answer carries it in a `credit` field and an `x-data-credit` header; keep it with the data if you show or pass it on.\n\n**Limits:** 30 requests a minute per IP address without a key, 120 a minute with an API key (header `x-api-key`; keys are free, ask the owner). HTTPS only. CORS is open.\n\nEvery question can be asked with POST (values in a JSON body) or GET (values in the address); the answers are the same. Errors are JSON: `{\"error\": \"...\", \"credit\": \"...\"}`.",
+    "description": "Free REST API for India's PIN codes: look up a PIN code, list a city's PIN codes, and check whether a PIN code belongs to a city or a state.\n\n**Data credit:** India Post, via data.gov.in, Government Open Data License - India ([licence](https://www.data.gov.in/Godl)). Every answer carries it in a `credit` field and an `x-data-credit` header; keep it with the data if you show or pass it on.\n\n**Limits:** 30 requests a minute per IP address without a key, 120 a minute with an API key (header `x-api-key`; keys are free: [get one](https://forms.gle/HoiDg3L7fFRSc1Mv5)). HTTPS only. CORS is open.\n\nEvery question can be asked with POST (values in a JSON body) or GET (values in the address); the answers are the same. Errors are JSON: `{\"error\": \"...\", \"credit\": \"...\"}`.",
     "license": {
       "name": "Data: Government Open Data License - India",
       "url": "https://www.data.gov.in/Godl"
@@ -644,7 +644,7 @@
                   },
                   "with-an-api-key": {
                     "summary": "With an API key",
-                    "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute.",
+                    "description": "A key (header x-api-key) raises the limit from 30 to 120 requests a minute. Get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5",
                     "value": {
                       "pincode": "411001",
                       "city": "Pune",
@@ -699,7 +699,7 @@
                     "summary": "Wrong API key (401)",
                     "description": "Leave the header out to use the API without a key.",
                     "value": {
-                      "error": "This API key is not valid. Check it, or leave the x-api-key header out to use the API without a key (at a lower rate).",
+                      "error": "This API key is not valid. Check it, or leave the x-api-key header out to use the API without a key (at a lower rate). Get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5",
                       "credit": "India Post, via data.gov.in, Government Open Data License - India"
                     }
                   }
@@ -719,7 +719,7 @@
                     "summary": "Switched-off API key (403)",
                     "description": "The owner has switched this key off.",
                     "value": {
-                      "error": "This API key has been switched off. Ask the owner of the API for a new one.",
+                      "error": "This API key has been switched off. Ask for a new one: https://forms.gle/HoiDg3L7fFRSc1Mv5",
                       "credit": "India Post, via data.gov.in, Government Open Data License - India"
                     }
                   }
@@ -747,7 +747,7 @@
                     "summary": "Too many requests (429)",
                     "description": "Over 30 a minute without a key (120 with one). Wait a minute (Retry-After: 60).",
                     "value": {
-                      "error": "Too many requests: at most 30 a minute without an API key (send one in the x-api-key header for more). Wait a minute and try again.",
+                      "error": "Too many requests: at most 30 a minute without an API key. For 120 a minute, get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5 (send it in the x-api-key header). Wait a minute and try again.",
                       "credit": "India Post, via data.gov.in, Government Open Data License - India"
                     }
                   }
@@ -925,7 +925,7 @@
         "type": "apiKey",
         "in": "header",
         "name": "x-api-key",
-        "description": "Optional. Raises the limit to 120 requests a minute."
+        "description": "Optional. Raises the limit to 120 requests a minute. Get a free key: https://forms.gle/HoiDg3L7fFRSc1Mv5"
       }
     },
     "schemas": {

@@ -13,7 +13,7 @@
 // counted against a request's CPU time), so each question takes well under a millisecond.
 import spec from '../docs/openapi.json';
 import pins from '../data/pincodes.json';
-import { answer, CREDIT_HEADERS, MAX_BODY, TOO_BIG, withCredit, type Reply } from './api';
+import { answer, CREDIT_HEADERS, KEY_FORM, MAX_BODY, TOO_BIG, withCredit, type Reply } from './api';
 import { DOCS_HTML } from './docs';
 import { allow, ANON_PER_MINUTE, callerOf, KEY_PER_MINUTE, sha256, type Env, type KeyRecord } from './keys';
 
@@ -82,7 +82,7 @@ async function readBody(request: Request): Promise<string | undefined> {
 }
 
 const tooMany = (perMinute: number, withKey: boolean) =>
-  error(429, `Too many requests: at most ${perMinute} a minute ${withKey ? 'with this API key' : 'without an API key (send one in the x-api-key header for more)'}. Wait a minute and try again.`, {
+  error(429, `Too many requests: at most ${perMinute} a minute ${withKey ? `with this API key (need more? ask: ${KEY_FORM})` : `without an API key. For ${KEY_PER_MINUTE} a minute, get a free key: ${KEY_FORM} (send it in the x-api-key header)`}. Wait a minute and try again.`, {
     'retry-after': '60',
   });
 
@@ -125,12 +125,12 @@ export default {
           if (env.KEYS_REQUIRED === 'true') return error(503, 'API keys cannot be checked just now. Please try again in a few minutes.');
           return reply({ 'x-ratelimit-limit': `${ANON_PER_MINUTE} per minute` });
         }
-        if (!record) return error(401, 'This API key is not valid. Check it, or leave the x-api-key header out to use the API without a key (at a lower rate).');
-        if (!record.active) return error(403, 'This API key has been switched off. Ask the owner of the API for a new one.');
+        if (!record) return error(401, `This API key is not valid. Check it, or leave the x-api-key header out to use the API without a key (at a lower rate). Get a free key: ${KEY_FORM}`);
+        if (!record.active) return error(403, `This API key has been switched off. Ask for a new one: ${KEY_FORM}`);
         if (!(await allow(env.COUNTER, `key:${record.id}`, KEY_PER_MINUTE, colo))) return tooMany(KEY_PER_MINUTE, true);
         return reply({ 'x-ratelimit-limit': `${KEY_PER_MINUTE} per minute` });
       }
-      if (env.KEYS_REQUIRED === 'true') return error(401, 'An API key is needed: send it in the x-api-key header.');
+      if (env.KEYS_REQUIRED === 'true') return error(401, `An API key is needed: send it in the x-api-key header. Get a free key: ${KEY_FORM}`);
       if (!(await allow(env.COUNTER, callerOf(ip), ANON_PER_MINUTE, colo))) return tooMany(ANON_PER_MINUTE, false);
       return reply({ 'x-ratelimit-limit': `${ANON_PER_MINUTE} per minute` });
     } catch (e) {

@@ -2,7 +2,7 @@
 // stand-ins for Cloudflare's KV (the API keys) and rate limiters.
 import { describe, expect, it } from 'vitest';
 import { ANON_PER_MINUTE, callerOf, Counter, KEY_PER_MINUTE, sha256, type Env, type KeyRecord } from '../src/keys';
-import { CREDIT } from '../src/api';
+import { CREDIT, KEY_FORM } from '../src/api';
 import worker from '../src/worker';
 
 // Cloudflare's rate limiter stand-in: the real Counter class, one instance per Env, asked through a fake namespace
@@ -138,6 +138,7 @@ describe('the Worker: API keys and the rate limit', () => {
     const over = await call(env, 'GET', '/api/v1/health');
     expect(over).toMatchObject({ status: 429, body: { error: expect.stringContaining('x-api-key') } });
     expect(over.headers.get('retry-after')).toBe('60');
+    expect(over.body.error).toContain(KEY_FORM); // says where to get a key
     expect((await call(env, 'GET', '/api/v1/health', { ip: '198.51.100.7' })).status).toBe(200); // another IP: its own count
   });
 

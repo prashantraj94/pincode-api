@@ -16,6 +16,9 @@
 // Cloudflare Worker (src/worker.ts) and the small Node server for trying it locally (src/server.ts).
 import type { PinDirectory } from './lookup';
 
+/** Where people ask the owner for a free API key (a Google Form) */
+export const KEY_FORM = 'https://forms.gle/HoiDg3L7fFRSc1Mv5';
+
 /** The data's licence requires attribution: this goes in every answer (a `credit` field, and an x-data-credit header). */
 export const CREDIT = 'India Post, via data.gov.in, Government Open Data License - India';
 export const CREDIT_HEADERS = { 'x-data-credit': CREDIT, 'x-data-licence': 'https://www.data.gov.in/Godl' };

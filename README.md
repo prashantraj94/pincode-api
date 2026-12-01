@@ -49,7 +49,7 @@ state is taken from the other PIN codes in the same area (same first 3 digits), 
 ## API keys and limits
 
 - Without a key: 30 requests a minute per IP address.
-- With a key (header `x-api-key: pk_...`): 120 requests a minute. Keys are free; ask the owner.
+- With a key (header `x-api-key: pk_...`): 120 requests a minute. Keys are free: **[request one here](https://forms.gle/HoiDg3L7fFRSc1Mv5)**.
 - HTTPS only. CORS is open, so web pages can call the API from the browser.
 
 ## Errors

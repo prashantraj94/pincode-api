@@ -5,7 +5,7 @@
 // Run: npm run docs   (and deploy, so the live spec matches). test/docs.test.ts fails when the files are out of date.
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { CREDIT } from '../src/api';
+import { CREDIT, KEY_FORM } from '../src/api';
 import { ANON_PER_MINUTE, Counter, KEY_PER_MINUTE, sha256, type Env, type KeyRecord } from '../src/keys';
 import worker from '../src/worker';
 
@@ -56,7 +56,7 @@ export const CASES: Case[] = [
   { op: 'checkPost', name: 'Misspelt state (didYouMean)', note: 'An unknown state name gets close names.', method: 'POST', path: '/check', body: json({ pincode: '380001', state: 'Gujrat' }), status: 200 },
   { op: 'checkPost', name: 'No city or state (400)', note: 'Give a city, a state, or both.', method: 'POST', path: '/check', body: json({ pincode: '411001' }), status: 400 },
   { op: 'checkPost', name: 'Body is not JSON (400)', note: 'The body must be a JSON object.', method: 'POST', path: '/check', body: 'pincode=411001&city=Pune', status: 400 },
-  { op: 'checkPost', name: 'With an API key', note: `A key (header x-api-key) raises the limit from ${ANON_PER_MINUTE} to ${KEY_PER_MINUTE} requests a minute.`, method: 'POST', path: '/check', body: json({ pincode: '411001', city: 'Pune' }), headers: { 'x-api-key': GOOD_KEY }, status: 200 },
+  { op: 'checkPost', name: 'With an API key', note: `A key (header x-api-key) raises the limit from ${ANON_PER_MINUTE} to ${KEY_PER_MINUTE} requests a minute. Get a free key: ${KEY_FORM}`, method: 'POST', path: '/check', body: json({ pincode: '411001', city: 'Pune' }), headers: { 'x-api-key': GOOD_KEY }, status: 200 },
   { op: 'checkPost', name: 'Wrong API key (401)', note: 'Leave the header out to use the API without a key.', method: 'POST', path: '/check', body: json({ pincode: '411001', city: 'Pune' }), headers: { 'x-api-key': 'pk_wrong' }, status: 401 },
   { op: 'checkPost', name: 'Switched-off API key (403)', note: 'The owner has switched this key off.', method: 'POST', path: '/check', body: json({ pincode: '411001', city: 'Pune' }), headers: { 'x-api-key': OFF_KEY }, status: 403, exampleOnly: true },
   { op: 'checkPost', name: 'Too many requests (429)', note: `Over ${ANON_PER_MINUTE} a minute without a key (${KEY_PER_MINUTE} with one). Wait a minute (Retry-After: 60).`, method: 'POST', path: '/check', body: json({ pincode: '411001', city: 'Pune' }), status: 429, limited: true, exampleOnly: true },
@@ -186,7 +186,7 @@ function openapi(answers: Map<Case, Answer>) {
         '',
         `**Data credit:** ${CREDIT} ([licence](https://www.data.gov.in/Godl)). Every answer carries it in a \`credit\` field and an \`x-data-credit\` header; keep it with the data if you show or pass it on.`,
         '',
-        `**Limits:** ${ANON_PER_MINUTE} requests a minute per IP address without a key, ${KEY_PER_MINUTE} a minute with an API key (header \`x-api-key\`; keys are free, ask the owner). HTTPS only. CORS is open.`,
+        `**Limits:** ${ANON_PER_MINUTE} requests a minute per IP address without a key, ${KEY_PER_MINUTE} a minute with an API key (header \`x-api-key\`; keys are free: [get one](${KEY_FORM})). HTTPS only. CORS is open.`,
         '',
         'Every question can be asked with POST (values in a JSON body) or GET (values in the address); the answers are the same. Errors are JSON: `{"error": "...", "credit": "..."}`.',
       ].join('\n'),
@@ -202,7 +202,7 @@ function openapi(answers: Map<Case, Answer>) {
     ],
     paths,
     components: {
-      securitySchemes: { ApiKey: { type: 'apiKey', in: 'header', name: 'x-api-key', description: `Optional. Raises the limit to ${KEY_PER_MINUTE} requests a minute.` } },
+      securitySchemes: { ApiKey: { type: 'apiKey', in: 'header', name: 'x-api-key', description: `Optional. Raises the limit to ${KEY_PER_MINUTE} requests a minute. Get a free key: ${KEY_FORM}` } },
       schemas: {
         PincodeBody: { type: 'object', required: ['pincode'], properties: { pincode: { type: ['string', 'integer'], description: '6 digits, not starting with 0', examples: ['411001'] } } },
         CityBody: { type: 'object', required: ['city'], properties: { city: { type: 'string', examples: ['Mumbai'] } } },
@@ -332,7 +332,7 @@ function postman(answers: Map<Case, Answer>) {
         '',
         `Data credit: ${CREDIT} (https://www.data.gov.in/Godl).`,
         '',
-        `No key needed (${ANON_PER_MINUTE} requests a minute). With a key, set the collection variable apiKey and use the "With an API key" request (${KEY_PER_MINUTE} a minute).`,
+        `No key needed (${ANON_PER_MINUTE} requests a minute). With a key, set the collection variable apiKey and use the "With an API key" request (${KEY_PER_MINUTE} a minute). Get a free key: ${KEY_FORM}`,
       ].join('\n'),
       schema: 'https://schema.getpostman.com/json/collection/v2.1.0/collection.json',
     },

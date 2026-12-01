@@ -1,5 +1,7 @@
 // The API's home page: interactive documentation (Swagger UI, loaded from a CDN) for the OpenAPI spec the Worker serves
 // at /api/v1/openapi.json. "Try it out" calls the live API from the browser (CORS is open).
+import { KEY_FORM } from './api';
+
 export const DOCS_HTML = `<!doctype html>
 <html lang="en">
 <head>
@@ -19,7 +21,8 @@ export const DOCS_HTML = `<!doctype html>
   <div class="top">
     <b>PIN code API (India)</b> - free, no sign-up. Base address: <code>https://pincode-api.pinlookup.workers.dev/api/v1</code><br>
     Data: India Post, via data.gov.in, <a href="https://www.data.gov.in/Godl">Government Open Data License - India</a>.
-    Spec: <a href="/api/v1/openapi.json">openapi.json</a>
+    Spec: <a href="/api/v1/openapi.json">openapi.json</a><br>
+    No key needed (30 requests a minute). For 120 a minute: <a href="${KEY_FORM}"><b>get a free API key</b></a>, then send it in the <code>x-api-key</code> header.
   </div>
   <div id="docs"></div>
   <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5.17.14/swagger-ui-bundle.js"></script>
